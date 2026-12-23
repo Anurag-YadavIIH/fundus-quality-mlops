@@ -26,6 +26,8 @@ Read on Kaggle on 2026-12-24 by Claude Code, at Anurag's request. This is our re
 
 **What we conclude.** This project is non-commercial research, so we rely on the host's permission. The written rules alone would not allow it, because the competition is over.
 
+**Decision, Anurag, 2026-12-24.** The host's permission covers this project. It is a forum reply and not a formal licence, and it does not mention portfolio projects or a running service.
+
 **What we do because of it.**
 
 - Photos, prepared copies and review sheets stay on the laptop. The repo holds only IDs, sizes and hashes.

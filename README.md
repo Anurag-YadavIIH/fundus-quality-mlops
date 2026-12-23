@@ -6,7 +6,7 @@ A retinal image quality model run as a production service. It grades a fundus ph
 
 **The result.** None yet. No model has been trained. See `docs/STATUS.md`.
 
-**The limits.** This is a research project, not a medical device. The EyeQ page gives a CC BY-NC-SA 4.0 licence for non-commercial use only, so the model cannot go into a product. Camera names are not provided. Image resolution is only a stand-in for camera or site.
+**The limits.** This is a research project, not a medical device. The EyeQ page gives a CC BY-NC-SA 4.0 licence for non-commercial use only, so the model cannot go into a product. The photos were provided by EyePACS, and their terms do not allow sharing them. See `docs/DATA.md`. Camera names are not provided. Image resolution is only a stand-in for camera or site.
 
 ## Run phase 1
 
