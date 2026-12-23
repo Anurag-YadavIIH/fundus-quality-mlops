@@ -1,0 +1,85 @@
+# Protocol
+
+Approved by Anurag on 2026-12-23, as `docs/PHASE_1_PLAN.md`, before any model was trained and before any real photo was processed. A later change is added at the end with its date and marked "post hoc" if a result was already known.
+
+Numbers used by the code are in `configs/phase1.toml`.
+
+## Sets
+
+One patient is in one set only. Patients who share a photo are kept together.
+
+| Set | Share | Used for |
+|---|---|---|
+| `old_train` | 45% of old | Fitting |
+| `old_validation` | 10% of old | Settings, decision cut-offs, drift reference |
+| `old_gate` | 15% of old | Promotion rule |
+| `old_replay_threshold` | 7.5% of old | Setting alert thresholds |
+| `old_replay_check` | 7.5% of old | Measuring false alarms |
+| `old_locked_test` | 15% of old | Opened once, after approval |
+| `new_label_pool` | 50% of new | Drift replay, then labels revealed by budget |
+| `new_gate` | 25% of new | Promotion rule |
+| `new_locked_test` | 25% of new | Opened once, with `old_locked_test` |
+
+Photos marked `duplicate`, `mixed` or `unusable` are not used. A patient, or a set of linked patients, with photos in both the new and an old group is `mixed`.
+
+## Choosing the new group
+
+1. A group qualifies with at least 800 images and at least 100 Reject images. Count after duplicates are removed and before mixed photos are left out.
+2. The largest group stays in training. The next largest that qualifies is the new group.
+3. If none qualifies, stop and ask.
+
+## Metrics
+
+- **Primary:** macro F1 over Good, Usable and Reject.
+- **Safety:** sensitivity for Reject. This is the share of true Reject photos that the model calls Reject.
+- **Calibration:** Brier score, and expected calibration error with 10 equal-width bins on the top probability.
+- **Intervals:** 95%, from 2,000 bootstrap samples of linked patient units. Two models are compared on the same samples, so the interval is for the paired difference.
+
+## Rules
+
+| Decision | Rule |
+|---|---|
+| Network or simple model | Compared on `old_gate`. Ship the network only if macro F1 is at least 0.02 higher and the paired interval is above zero. Otherwise ship the simple model. |
+| Safety floor | Reject sensitivity of at least 0.85 on `old_gate`. After retraining, also on `new_gate`. A model below this is never promoted. |
+| Promotion after retraining, new group | On `new_gate`, macro F1 up by at least 0.05 and the paired interval above zero. |
+| Promotion after retraining, old group | On `old_gate`, macro F1 down by at most 0.02, and the lower end of the paired interval above -0.05. |
+
+If no model reaches the safety floor, nothing is promoted and we say so. The cut-off for calling Reject may be tuned, on `old_validation` only.
+
+The gate sets are used more than once, so gate scores can drift upwards. The locked test gives the final, clean number.
+
+## Drift alert
+
+| Item | Rule |
+|---|---|
+| Measures | Population stability index and the Kolmogorov-Smirnov statistic, judged separately |
+| Signals | Each input feature, predicted grade and confidence. KS is not used for the predicted grade, which has only three values |
+| Reference | `old_validation` |
+| Window | 200 images |
+| Alert | Any signal is over its threshold |
+| Threshold | Set on `old_replay_threshold`, so that at most 5% of normal windows alert, counted over all signals together |
+| Accepted false alarm rate | 5% of windows, measured on `old_replay_check` |
+| Detection delay | Images from the new group seen before the first alert, over many random orders |
+
+Windows are drawn again and again from a limited set of photos. The report must say how many different photos and patients stand behind the false alarm rate. An alert shows that the input changed. It does not show harm, so the accuracy change is reported next to it.
+
+## Rollback
+
+Go back to the previous version if any of these happens:
+
+- the health check fails after a release
+- more than 1% of requests end in a server error for 5 minutes
+- p95 latency is over twice the baseline for 5 minutes
+- Reject sensitivity is under 0.80 on a labelled check
+
+## Duplicates
+
+A pair counts as the same photo at a structure score of 0.40 or more. The score compares local contrast after undoing a small shift.
+
+This cut-off was set on five sample photos from the EyeQ repo, so it is a starting point. On those, altered copies of one photo scored 0.41 or more, except one very dark photo that was darkened further and scored 0. Different or mirrored eyes scored 0.20 or less. Before the sets are made, a person checks the 40 pairs nearest the cut-off. If the cut-off has to move, it moves before training and the change is written below.
+
+Not covered: the same eye photographed twice, a copy turned by several degrees, and photos too dark to show structure.
+
+## Changes
+
+None.

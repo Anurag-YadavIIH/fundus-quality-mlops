@@ -1,0 +1,43 @@
+# Every number that shapes the phase 1 data. Fixed before any training.
+seed = 20261223
+
+[stop]
+# The run stops for a person to look if either share is passed.
+unusable_share = 0.01
+largest_unit_share = 0.02
+
+[labels]
+base_url = "https://raw.githubusercontent.com/HzFu/EyeQ/1dcfabb08cd31045de1a4a3ee82e48f6833697aa/data/"
+file = "Label_EyeQ_train.csv"
+sha256 = "34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480"
+rows = 12543
+
+[prepare]
+size = 512
+jpeg_quality = 95
+
+[groups]
+# Sizes within this many pixels, on both sides, share a group.
+tolerance_px = 100
+
+[duplicates]
+# Quick screen on 64 px maps, then a careful check on 256 px maps.
+candidate_min = 0.25
+duplicate_min = 0.40
+
+[new_group]
+min_images = 800
+min_reject = 100
+
+[splits.old]
+train = 0.45
+validation = 0.10
+gate = 0.15
+replay_threshold = 0.075
+replay_check = 0.075
+locked_test = 0.15
+
+[splits.new]
+label_pool = 0.50
+gate = 0.25
+locked_test = 0.25

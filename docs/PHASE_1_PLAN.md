@@ -1,6 +1,6 @@
 # Phase 1 plan: data and protocol
 
-State: **proposed**. No code is written until Anurag says yes. The final rules go in `docs/PROTOCOL.md` before any training.
+State: **approved** by Anurag on 2026-12-23. Kept as it was approved. The rules now live in `docs/PROTOCOL.md`.
 
 ## Flow
 

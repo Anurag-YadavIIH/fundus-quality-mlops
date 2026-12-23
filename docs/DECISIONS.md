@@ -12,11 +12,26 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-23 | Ship the simple model if it is as good as the network. | Always ship the network. | Cheaper to run and easier to explain. |
 | 2026-12-23 | Phases 1 to 3 use no cloud. | Cloud from the start. | No need, and no cost. |
 
-## Proposed, waiting for a yes
+## Agreed with the phase 1 plan
 
-| Date (UTC) | Proposal | Options considered | Reason |
+| Date (UTC) | Decision | Options considered | Reason |
 |---|---|---|---|
 | 2026-12-23 | Start with the EyeQ official training part only: 12,543 images, 8,614 patients. | All 28,792 images; a random sample. | Its photos all come from the EyePACS training part, which should already be on the D drive. The other 16,249 need the EyePACS test part, noted in the audit repo as about 50 GB more. |
 | 2026-12-23 | Prepare photos again from the originals. Do not reuse `preprocessed_512`. | Reuse the 512 px copies from the audit project. | Those copies were squashed to a square without keeping the aspect ratio. The amount of squash depends on the original size, so it can leak the resolution group. |
 | 2026-12-23 | Keep a separate gate set for promotion decisions. | Use the locked test set for each promotion. | The promotion rule runs more than once. The locked test set may be opened only once. |
 | 2026-12-23 | Python 3.12. | 3.11; 3.13. | PyPI has torch 2.3.1 wheels for Python 3.8 to 3.12 and none for 3.13. |
+| 2026-12-23 | The rule numbers in `docs/PROTOCOL.md`. | Set them after seeing results. | Approved before any training. |
+
+## Made while building phase 1
+
+Choices inside the approved plan. Anurag can still change them, because no real photo has been processed.
+
+| Date (UTC) | Decision | Options considered | Reason |
+|---|---|---|---|
+| 2026-12-23 | Compare local contrast to find duplicates. | Perceptual hash plus pixel difference, as in the audit repo; network embeddings. | The audit repo found no clear gap between true and false pairs, because colour changes count as difference. Embeddings need torch, which phase 1 does not. Cost: turned copies and very dark photos can be missed. |
+| 2026-12-23 | Remove duplicates only where every photo in a cluster matches every other. Keep looser links together in one set. | Union-find clusters, as in the audit repo. | Long chains joined thousands of photos there. A leftover match still cannot cross two sets. |
+| 2026-12-23 | Group sizes around the most common size, within 100 px. | Exact size; DBSCAN, as in the audit repo. | Exact size splits near twins, so a "new" group could have a twin in training. DBSCAN can chain. |
+| 2026-12-23 | Read each original once: record size and hash, then prepare. | Two passes, as the plan drew it. | Half the disk reading. The original size is still recorded before resizing. |
+| 2026-12-23 | Stop if over 1% of photos are unusable, or one linked unit holds over 2%. | Print a warning. | Either means something is wrong, and a person should look. |
+| 2026-12-23 | Do not commit EyeQ grades. | Commit them with the ID list. | The code can download them. It avoids passing on licensed data. |
+| 2026-12-23 | CI runs on Linux and Windows. | Linux only. | The real run is on a Windows laptop. |
