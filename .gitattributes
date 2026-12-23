@@ -1,0 +1,2 @@
+# Same bytes on Windows and Linux, so file hashes match.
+* text=auto eol=lf

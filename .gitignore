@@ -1,0 +1,24 @@
+# Never commit photos, prepared copies, weights or credentials.
+*.jpeg
+*.jpg
+*.png
+*.tif
+*.tiff
+*.npy
+*.npz
+*.onnx
+*.pt
+*.pth
+*.zip
+.env
+.env.*
+/work/
+/data/raw/
+
+# Tools
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
