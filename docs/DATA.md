@@ -8,10 +8,30 @@ A blank cell means the number has not been measured yet.
 |---|---|---|
 | Source | https://github.com/HzFu/EyeQ, commit `1dcfabb08cd31045de1a4a3ee82e48f6833697aa` | https://www.kaggle.com/c/diabetic-retinopathy-detection |
 | File | `Label_EyeQ_train.csv`, SHA-256 `34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480` | EyePACS training part |
-| Licence | CC BY-NC-SA 4.0, non-commercial use only. The page says "The code is released under" it and does not name the labels. We treat the labels the same way. | **Not verified.** Kaggle was blocked from the session that wrote this. Read the rules before using the photos. |
+| Licence | CC BY-NC-SA 4.0, non-commercial use only. The page says "The code is released under" it and does not name the labels. We treat the labels the same way. | Kaggle competition rules, plus the host's permission for research use with credit. No redistribution. See "Terms for the EyePACS photos" below. |
 | In this repo | No. The code downloads the file and checks its hash. | No. Never. |
 
 Paper: Huazhu Fu, Boyang Wang, Jianbing Shen, Shanshan Cui, Yanwu Xu, Jiang Liu, Ling Shao, "Evaluation of Retinal Image Quality Assessment Networks in Different Color-spaces", MICCAI 2019, https://arxiv.org/abs/1907.05345.
+
+## Terms for the EyePACS photos
+
+Read on Kaggle on 2026-12-24 by Claude Code, at Anurag's request. This is our reading, not legal advice.
+
+| Question | What the source says | Where |
+|---|---|---|
+| Use, written rules | Use is limited to "the purpose and duration of the Competition", unless the competition website permits more. The competition closed in July 2015. | [Rules](https://www.kaggle.com/competitions/diabetic-retinopathy-detection/rules), section "Data" |
+| Use, host's permission | Jorge, marked "Competition Host", answered that the data may be used for research and publications if EyePACS is credited. | Discussions [139291](https://www.kaggle.com/competitions/diabetic-retinopathy-detection/discussion/139291) and [141968](https://www.kaggle.com/competitions/diabetic-retinopathy-detection/discussion/141968) |
+| Sharing | The photos may not be passed on, copied to others or published. People who have not accepted the rules must be kept from them. | Rules, section "Data", and the [Data page](https://www.kaggle.com/competitions/diabetic-retinopathy-detection/data) |
+| Code | Code based on the data may be shared publicly, not privately. Public sharing counts as MIT licensed. | Rules, section "Code sharing" |
+
+**What we conclude.** This project is non-commercial research, so we rely on the host's permission. The written rules alone would not allow it, because the competition is over.
+
+**What we do because of it.**
+
+- Photos, prepared copies and review sheets stay on the laptop. The repo holds only IDs, sizes and hashes.
+- Every report, and the README before the repo goes public, credits EyePACS, LLC and cites: Cuadros J, Bresnick G. EyePACS: An Adaptable Telemedicine System for Diabetic Retinopathy Screening. Journal of Diabetes Science and Technology. 2009;3(3):509-516.
+
+**Still open.** The host's posts do not mention publishing trained weights, a public demo, or commercial use. Ask before doing any of these. The rule on private code sharing should be checked before anyone else is given access to a private repo.
 
 ## What we use
 
