@@ -11,7 +11,7 @@ import pandas as pd
 from fundusq.build import build_sets
 from fundusq.config import Config, load_config
 from fundusq.duplicates import find_pairs
-from fundusq.files import sha256, write_bytes, write_csv
+from fundusq.files import only_run, sha256, write_bytes, write_csv
 from fundusq.labels import fetch_labels, read_labels
 from fundusq.photos import prepared_folder, process_all
 from fundusq.review import pick_borderline, write_sheet
@@ -89,9 +89,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
-    if args.step == "photos":
-        run_photos(config, args.originals, args.work, args.workers)
-    elif args.step == "pairs":
-        run_pairs(config, args.work)
-    else:
-        run_sets(config, args.config, args.work, Path.cwd())
+    with only_run(args.work):
+        if args.step == "photos":
+            run_photos(config, args.originals, args.work, args.workers)
+        elif args.step == "pairs":
+            run_pairs(config, args.work)
+        else:
+            run_sets(config, args.config, args.work, Path.cwd())

@@ -4,9 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pandas as pd
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 
 def sha256(data: bytes) -> str:
@@ -18,6 +26,31 @@ def write_bytes(path: Path, data: bytes) -> None:
     partial = path.with_name(f"{path.name}.{os.getpid()}.partial")
     partial.write_bytes(data)
     partial.replace(path)
+
+
+@contextmanager
+def only_run(folder: Path) -> Iterator[None]:
+    """Hold the folder for one run. A second run stops instead of writing over the first.
+
+    The system drops the lock when the process ends, so a crashed run does not block the
+    next one. The lock file itself stays and means nothing on its own.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "run.lock").open("ab") as handle:
+        try:
+            if sys.platform == "win32":
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise RuntimeError(f"another run is using {folder}. Wait for it or stop it.") from error
+        try:
+            yield
+        finally:
+            if sys.platform == "win32":
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def write_csv(path: Path, table: pd.DataFrame) -> None:
