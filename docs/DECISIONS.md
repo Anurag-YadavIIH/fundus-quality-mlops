@@ -21,6 +21,7 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-23 | Keep a separate gate set for promotion decisions. | Use the locked test set for each promotion. | The promotion rule runs more than once. The locked test set may be opened only once. |
 | 2026-12-23 | Python 3.12. | 3.11; 3.13. | PyPI has torch 2.3.1 wheels for Python 3.8 to 3.12 and none for 3.13. |
 | 2026-12-23 | The rule numbers in `docs/PROTOCOL.md`. | Set them after seeing results. | Approved before any training. |
+| 2026-12-23 | Protocol details added after the plan: Brier score and expected calibration error, 2,000 bootstrap samples, `old_validation` as the drift reference, no KS on the predicted grade, duplicate cut-off of 0.40. | Leave them open until phase 2 or 5. | Approved separately, before any training or real photo. |
 
 ## Made while building phase 1
 

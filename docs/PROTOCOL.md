@@ -2,7 +2,7 @@
 
 Approved by Anurag on 2026-12-23, as `docs/PHASE_1_PLAN.md`, before any model was trained and before any real photo was processed. A later change is added at the end with its date and marked "post hoc" if a result was already known.
 
-These details were added while writing this file, also before any training. They still need Anurag's yes: the calibration metrics, 2,000 bootstrap samples, `old_validation` as the drift reference, KS not used for the predicted grade, and the duplicate cut-off of 0.40.
+These details were added while writing this file. Anurag approved them separately on 2026-12-23, also before any training and before any real photo was processed: the calibration metrics, 2,000 bootstrap samples, `old_validation` as the drift reference, KS not used for the predicted grade, and the duplicate cut-off of 0.40.
 
 Numbers used by the code are in `configs/phase1.toml`.
 
