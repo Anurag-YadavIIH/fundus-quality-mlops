@@ -7,7 +7,8 @@ import pandas as pd
 import pytest
 from conftest import draw_retina, jpeg
 
-from fundusq.duplicates import choose_removed, find_pairs, merge_matching
+from fundusq import duplicates
+from fundusq.duplicates import choose_removed, find_pairs, merge_matching, read_prepared
 from fundusq.fingerprint import FINE_SIDE, similarity, structure
 from fundusq.photos import process_photo
 from fundusq.prepare import Image, prepare
@@ -66,6 +67,33 @@ def test_finds_a_copy_across_patients_but_skips_one_patients_eyes(tmp_path: Path
     pairs = find_pairs(photos, tmp_path / "prepared", 0.25)
     found = list(zip(pairs["image_a"], pairs["image_b"], strict=True))
     assert found == [("1_left", "2_left"), ("1_right", "2_left")]
+
+
+def test_maps_kept_on_disk_give_the_same_scores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    prepared = tmp_path / "prepared"
+    names = [f"{number}_left" for number in range(1, 8)]
+    for number, name in enumerate(names):
+        (tmp_path / f"{name}.jpeg").write_bytes(jpeg(draw_retina(number % 4, 600, 450)))
+        process_photo(name, tmp_path, prepared, 512, 95)
+    reads: list[str] = []
+
+    def counted(folder: Path, image_id: str) -> Image:
+        reads.append(image_id)
+        return read_prepared(folder, image_id)
+
+    monkeypatch.setattr(duplicates, "read_prepared", counted)
+    monkeypatch.setattr(duplicates, "BLOCK", 3)  # more than one block, the last one short
+    photos = pd.DataFrame({"image_id": names, "patient_id": range(1, 8)})
+    pairs = find_pairs(photos, prepared, -1.0)
+
+    maps = {name: structure(read_prepared(prepared, name), FINE_SIDE) for name in names}
+    order = [(a, b) for n, a in enumerate(names) for b in names[n + 1 :]]
+    assert list(zip(pairs["image_a"], pairs["image_b"], strict=True)) == order
+    assert pairs["score"].tolist() == [similarity(maps[a], maps[b]) for a, b in order]
+    assert reads == names  # each photo is read once
+    assert [path.name for path in tmp_path.iterdir() if path.suffix != ".jpeg"] == ["prepared"]
 
 
 def pair_table(*rows: tuple[str, str, float]) -> pd.DataFrame:

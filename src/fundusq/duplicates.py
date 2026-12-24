@@ -8,8 +8,9 @@ The code is new.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from itertools import groupby
 from pathlib import Path
+from typing import BinaryIO
 
 import cv2
 import numpy as np
@@ -21,6 +22,7 @@ from fundusq.prepare import Image
 
 BLOCK = 1024
 Pair = tuple[str, str]
+Candidate = tuple[int, int, float]
 
 
 def read_prepared(folder: Path, image_id: str) -> Image:
@@ -35,29 +37,63 @@ def find_pairs(photos: pd.DataFrame, prepared: Path, candidate_min: float) -> pd
 
     Pairs from one patient are left out: they are two eyes, and the split keeps
     a patient together anyway.
+
+    The fine maps do not fit in memory, and making one takes about 20 times as long
+    as comparing two. So each is made once and kept in a file until the scoring ends.
     """
     ids = photos["image_id"].tolist()
     patients = photos["patient_id"].to_numpy()
-    coarse = np.zeros((len(ids), COARSE_SIDE * COARSE_SIDE), np.float32)
-    for row, image_id in enumerate(ids):
-        flat = structure(read_prepared(prepared, image_id), COARSE_SIDE).ravel()
-        length = float(np.linalg.norm(flat))
-        coarse[row] = flat / length if length > 0 else 0.0
-
-    @lru_cache(maxsize=512)
-    def fine(index: int) -> Floats:
-        return structure(read_prepared(prepared, ids[index]), FINE_SIDE)
-
-    rows = [
-        (ids[a], ids[b], score, similarity(fine(a), fine(b)))
-        for a, b, score in _candidates(coarse, patients, candidate_min)
-    ]
+    maps_path = prepared.parent / "fine_maps.f32"
+    try:
+        candidates = _candidates(_make_maps(ids, prepared, maps_path), patients, candidate_min)
+        scores = _fine_scores(candidates, maps_path)
+    finally:
+        maps_path.unlink(missing_ok=True)
+    rows = [(ids[a], ids[b], score, scores[a, b]) for a, b, score in candidates]
     return pd.DataFrame(rows, columns=["image_a", "image_b", "coarse", "score"])
 
 
-def _candidates(
-    coarse: Floats, patients: NDArray[np.int64], minimum: float
-) -> list[tuple[int, int, float]]:
+def _make_maps(ids: list[str], prepared: Path, maps_path: Path) -> Floats:
+    """Write every fine map to one file, in order, and return the coarse maps."""
+    coarse = np.zeros((len(ids), COARSE_SIDE * COARSE_SIDE), np.float32)
+    with maps_path.open("wb") as file:
+        for row, image_id in enumerate(ids):
+            image = read_prepared(prepared, image_id)
+            flat = structure(image, COARSE_SIDE).ravel()
+            length = float(np.linalg.norm(flat))
+            coarse[row] = flat / length if length > 0 else 0.0
+            file.write(structure(image, FINE_SIDE).tobytes())
+            if (row + 1) % BLOCK == 0 or row + 1 == len(ids):
+                print(f"maps: {row + 1}/{len(ids)}")
+    return coarse
+
+
+def _read_maps(file: BinaryIO, start: int, count: int) -> Floats:
+    size = FINE_SIDE * FINE_SIDE * np.dtype(np.float32).itemsize
+    file.seek(start * size)
+    data = np.frombuffer(file.read(count * size), np.float32)
+    return data.reshape(-1, FINE_SIDE, FINE_SIDE)
+
+
+def _fine_scores(candidates: list[Candidate], maps_path: Path) -> dict[tuple[int, int], float]:
+    """Hold one block of first photos in memory and read the second photos in file order.
+
+    Reading in order matters, because jumping around a hard disk is slow.
+    """
+    scores: dict[tuple[int, int], float] = {}
+    ordered = sorted((a // BLOCK, b, a) for a, b, _ in candidates)
+    with maps_path.open("rb") as file:
+        for block, in_block in groupby(ordered, key=lambda item: item[0]):
+            first = _read_maps(file, block * BLOCK, BLOCK)
+            for b, group in groupby(in_block, key=lambda item: item[1]):
+                second = _read_maps(file, b, 1)[0]
+                for _, _, a in group:
+                    scores[a, b] = similarity(first[a - block * BLOCK], second)
+            print(f"pairs: {len(scores)}/{len(candidates)}")
+    return scores
+
+
+def _candidates(coarse: Floats, patients: NDArray[np.int64], minimum: float) -> list[Candidate]:
     found = []
     for start in range(0, len(coarse), BLOCK):
         scores = coarse[start : start + BLOCK] @ coarse.T

@@ -36,3 +36,5 @@ Choices inside the approved plan. Anurag can still change them, because no real 
 | 2026-12-23 | Stop if over 1% of photos are unusable, or one linked unit holds over 2%. | Print a warning. | Either means something is wrong, and a person should look. |
 | 2026-12-23 | Do not commit EyeQ grades. | Commit them with the ID list. | The code can download them. It avoids passing on licensed data. |
 | 2026-12-23 | CI runs on Linux and Windows. | Linux only. | The real run is on a Windows laptop. |
+| 2026-12-24 | A second run on the same work folder stops with an error. | Retry the failed write. | Two runs at once made both fail on Windows. A retry would hide the clash. |
+| 2026-12-24 | Make each detailed map once and keep it on disk during the pairs step. | Leave the code and wait a few hours; several processes. | Maps were made again for almost every pair. Scores were identical on 400 real photos. The laptop has little free memory for more processes. |
