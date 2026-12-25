@@ -8,7 +8,7 @@ The code is new.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from concurrent.futures import ThreadPoolExecutor
 from itertools import groupby
 from pathlib import Path
 from typing import BinaryIO
@@ -18,21 +18,14 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from fundusq.fingerprint import (
-    COARSE_SIDE,
-    FINE_SIDE,
-    Details,
-    Floats,
-    details,
-    lined_up,
-    similarity,
-    structure,
-)
+from fundusq.fingerprint import SCREEN_SIDE, Details, Floats, details, lined_up, screen_map
 from fundusq.prepare import Image
 
 BLOCK = 1024
+MAX_SHIFT = 5  # squares of the screen map, about 15% of its width
+WORKERS = 4
 Pair = tuple[str, str]
-Candidate = tuple[int, int, float]
+RowPair = tuple[int, int]
 
 
 def read_prepared(folder: Path, image_id: str) -> Image:
@@ -42,96 +35,126 @@ def read_prepared(folder: Path, image_id: str) -> Image:
     return image.astype(np.uint8)
 
 
-def find_pairs(photos: pd.DataFrame, prepared: Path, candidate_min: float) -> pd.DataFrame:
-    """Score every candidate pair. Returns image_a, image_b, coarse and score.
+def find_pairs(
+    photos: pd.DataFrame, prepared: Path, partners: int, unclear_from: int
+) -> pd.DataFrame:
+    """Pick the pairs worth checking and count the details that line up in each.
+
+    Returns image_a, image_b, rank and points. Rank is the place among the best
+    partners, or 0 for a pair checked only because its patients share another pair.
 
     Pairs from one patient are left out: they are two eyes, and the split keeps
     a patient together anyway.
-
-    The fine maps do not fit in memory, and making one takes about 20 times as long
-    as comparing two. So each is made once and kept in a file until the scoring ends.
     """
     ids = photos["image_id"].tolist()
     patients = photos["patient_id"].to_numpy()
-    maps_path = prepared.parent / "fine_maps.f32"
+    store = _DetailStore(prepared.parent / "details.tmp")
     try:
-        candidates = _candidates(_make_maps(ids, prepared, maps_path), patients, candidate_min)
-        scores = _fine_scores(candidates, maps_path)
+        maps = _read_photos(ids, prepared, store)
+        ranks = best_partners(maps, patients, partners)
+        points = store.count_points(list(ranks))
+        matched = [pair for pair, count in points.items() if count >= unclear_from]
+        others = _pairs_of_same_patients(matched, patients) - ranks.keys()
+        points |= store.count_points(list(others))
     finally:
-        maps_path.unlink(missing_ok=True)
-    rows = [(ids[a], ids[b], score, scores[a, b]) for a, b, score in candidates]
-    return pd.DataFrame(rows, columns=["image_a", "image_b", "coarse", "score"])
+        store.path.unlink(missing_ok=True)
+    rows = [(ids[a], ids[b], ranks.get((a, b), 0), points[a, b]) for a, b in sorted(points)]
+    return pd.DataFrame(rows, columns=["image_a", "image_b", "rank", "points"])
 
 
-def _make_maps(ids: list[str], prepared: Path, maps_path: Path) -> Floats:
-    """Write every fine map to one file, in order, and return the coarse maps."""
-    coarse = np.zeros((len(ids), COARSE_SIDE * COARSE_SIDE), np.float32)
-    with maps_path.open("wb") as file:
-        for row, image_id in enumerate(ids):
-            image = read_prepared(prepared, image_id)
-            flat = structure(image, COARSE_SIDE).ravel()
-            length = float(np.linalg.norm(flat))
-            coarse[row] = flat / length if length > 0 else 0.0
-            file.write(structure(image, FINE_SIDE).tobytes())
-            if (row + 1) % BLOCK == 0 or row + 1 == len(ids):
-                print(f"maps: {row + 1}/{len(ids)}")
-    return coarse
+class _DetailStore:
+    """Details of every photo, in one temporary file. They do not fit in memory."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.places: list[tuple[int, int]] = []  # start in the file, number of details
+
+    def add(self, file: BinaryIO, found: Details | None) -> None:
+        self.places.append((file.tell(), 0 if found is None else len(found[0])))
+        if found is not None:
+            file.write(found[0].tobytes() + found[1].tobytes())
+
+    def read(self, file: BinaryIO, row: int) -> Details | None:
+        start, count = self.places[row]
+        if count == 0:
+            return None
+        file.seek(start)
+        spots = np.frombuffer(file.read(count * 8), np.float32).reshape(count, 2)
+        return spots, np.frombuffer(file.read(count * 128), np.uint8).reshape(count, 128)
+
+    def count_points(self, pairs: list[RowPair]) -> dict[RowPair, int]:
+        """Hold one block of first photos in memory and read the second ones in file order.
+
+        Reading in order matters, because jumping around a hard disk is slow.
+        """
+        points: dict[RowPair, int] = {}
+        ordered = sorted((a // BLOCK, b, a) for a, b in pairs)
+        with self.path.open("rb") as file:
+            for _, in_block in groupby(ordered, key=lambda item: item[0]):
+                block = list(in_block)
+                first = {a: self.read(file, a) for a in sorted({a for _, _, a in block})}
+                for b, group in groupby(block, key=lambda item: item[1]):
+                    second = self.read(file, b)
+                    for _, _, a in group:
+                        points[a, b] = lined_up(first[a], second)
+                print(f"checked: {len(points)}/{len(pairs)}", flush=True)
+        return points
 
 
-def _read_maps(file: BinaryIO, start: int, count: int) -> Floats:
-    size = FINE_SIDE * FINE_SIDE * np.dtype(np.float32).itemsize
-    file.seek(start * size)
-    data = np.frombuffer(file.read(count * size), np.float32)
-    return data.reshape(-1, FINE_SIDE, FINE_SIDE)
+def _read_photos(ids: list[str], prepared: Path, store: _DetailStore) -> Floats:
+    """Read each photo once. Keep its details in the store and return the screen maps."""
+
+    def look(image_id: str) -> tuple[Floats, Details | None]:
+        image = read_prepared(prepared, image_id)
+        return screen_map(image), details(image)
+
+    maps = np.zeros((len(ids), SCREEN_SIDE, SCREEN_SIDE), np.float32)
+    with store.path.open("wb") as file, ThreadPoolExecutor(WORKERS) as pool:
+        for start in range(0, len(ids), BLOCK):
+            for row, (small, found) in enumerate(pool.map(look, ids[start : start + BLOCK]), start):
+                maps[row] = small
+                store.add(file, found)
+            print(f"read: {min(start + BLOCK, len(ids))}/{len(ids)}", flush=True)
+    return maps
 
 
-def _fine_scores(candidates: list[Candidate], maps_path: Path) -> dict[tuple[int, int], float]:
-    """Hold one block of first photos in memory and read the second photos in file order.
+def best_partners(maps: Floats, patients: NDArray[np.int64], partners: int) -> dict[RowPair, int]:
+    """The best partners of each photo from other patients, at the best shift.
 
-    Reading in order matters, because jumping around a hard disk is slow.
+    Gives each pair its place, 1 for the best. If both photos picked the pair, the
+    better place counts.
     """
-    scores: dict[tuple[int, int], float] = {}
-    ordered = sorted((a // BLOCK, b, a) for a, b, _ in candidates)
-    with maps_path.open("rb") as file:
-        for block, in_block in groupby(ordered, key=lambda item: item[0]):
-            first = _read_maps(file, block * BLOCK, BLOCK)
-            for b, group in groupby(in_block, key=lambda item: item[1]):
-                second = _read_maps(file, b, 1)[0]
-                for _, _, a in group:
-                    scores[a, b] = similarity(first[a - block * BLOCK], second)
-            print(f"pairs: {len(scores)}/{len(candidates)}")
-    return scores
+    ranks: dict[RowPair, int] = {}
+    everyone = maps.reshape(len(maps), -1).T
+    shifts = range(-MAX_SHIFT, MAX_SHIFT + 1)
+    for start in range(0, len(maps), BLOCK):
+        block = maps[start : start + BLOCK]
+        scores = np.zeros((len(block), len(maps)), np.float32)
+        for down in shifts:
+            for right in shifts:
+                moved = np.roll(block, (down, right), axis=(1, 2)).reshape(len(block), -1)
+                np.maximum(scores, moved @ everyone, out=scores)
+        scores[patients[start : start + BLOCK, None] == patients[None, :]] = 0
+        for row, order in enumerate(np.argsort(-scores, axis=1)[:, :partners], start):
+            for place, partner in enumerate(order.tolist(), 1):
+                if scores[row - start, partner] > 0:
+                    pair = (min(row, partner), max(row, partner))
+                    ranks[pair] = min(place, ranks.get(pair, place))
+        print(f"screened: {start + len(block)}/{len(maps)}", flush=True)
+    return ranks
 
 
-def _candidates(coarse: Floats, patients: NDArray[np.int64], minimum: float) -> list[Candidate]:
-    found = []
-    for start in range(0, len(coarse), BLOCK):
-        scores = coarse[start : start + BLOCK] @ coarse.T
-        for a, b in np.argwhere(scores >= minimum):
-            first, second = int(a) + start, int(b)
-            if first < second and patients[first] != patients[second]:
-                found.append((first, second, float(scores[a, b])))
-    return found
-
-
-def count_points(pairs: pd.DataFrame, prepared: Path, check_min: float) -> list[int]:
-    """Details that line up in each pair. Pairs under `check_min` are not checked and get 0."""
-
-    @lru_cache(maxsize=1500)
-    def details_of(image_id: str) -> Details | None:
-        return details(read_prepared(prepared, image_id))
-
-    counts = []
-    checked, total = 0, int((pairs["score"] >= check_min).sum())
-    for a, b, score in zip(pairs["image_a"], pairs["image_b"], pairs["score"], strict=True):
-        if score < check_min:
-            counts.append(0)
-            continue
-        counts.append(lined_up(details_of(a), details_of(b)))
-        checked += 1
-        if checked % 1000 == 0 or checked == total:
-            print(f"checked: {checked}/{total}")
-    return counts
+def _pairs_of_same_patients(pairs: list[RowPair], patients: NDArray[np.int64]) -> set[RowPair]:
+    """Every pair between the photos of two patients who share one of `pairs`."""
+    rows_of: dict[int, list[int]] = {}
+    for row, patient in enumerate(patients.tolist()):
+        rows_of.setdefault(patient, []).append(row)
+    return {
+        (min(x, y), max(x, y))
+        for a, b in pairs
+        for x in rows_of[int(patients[a])]
+        for y in rows_of[int(patients[b])]
+    }
 
 
 def is_unclear(pairs: pd.DataFrame, unclear_from: int, same_from: int) -> pd.Series[bool]:

@@ -68,8 +68,7 @@ def build_sets(
         "no_clear_field": int((~usable["field_found"].astype(bool)).sum()),
         "enlarged_to_fit": int(usable["upsampled"].astype(bool).sum()),
         "original_sizes": len(usable[["width", "height"]].drop_duplicates()),
-        "candidate_pairs": len(pairs),
-        "pairs_checked_in_detail": int((pairs["score"] >= config.check_min).sum()),
+        "pairs_checked_in_detail": len(pairs),
         "pairs_judged_by_a_person": int(
             is_unclear(pairs, config.unclear_from, config.same_from).sum()
         ),

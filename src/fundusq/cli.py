@@ -10,7 +10,7 @@ import pandas as pd
 
 from fundusq.build import build_sets
 from fundusq.config import Config, load_config
-from fundusq.duplicates import count_points, decide, find_pairs, is_unclear
+from fundusq.duplicates import decide, find_pairs, is_unclear
 from fundusq.files import only_run, sha256, write_bytes, write_csv
 from fundusq.labels import fetch_labels, read_labels
 from fundusq.photos import prepared_folder, process_all
@@ -31,15 +31,14 @@ def run_pairs(config: Config, work: Path) -> None:
     photos = _labels(config, work).merge(_read_records(work), on="image_id")
     photos = photos[photos["status"] == "ok"].reset_index(drop=True)
     prepared = prepared_folder(work, config.image_size, config.jpeg_quality)
-    pairs = find_pairs(photos, prepared, config.candidate_min)
-    pairs["points"] = count_points(pairs, prepared, config.check_min)
+    pairs = find_pairs(photos, prepared, config.partners, config.unclear_from)
     write_csv(work / "pairs.csv", pairs)
     write_bytes(work / "pairs.source", _pairs_source(config, work).encode())
     unclear = pairs[is_unclear(pairs, config.unclear_from, config.same_from)]
     write_csv(work / "review" / "unclear.csv", unclear)
     write_page(unclear, prepared, work / "review" / "unclear.html")
     matching = int((pairs["points"] >= config.same_from).sum())
-    print(f"{len(pairs)} candidate pairs, {matching} the same photo, {len(unclear)} unclear")
+    print(f"{len(pairs)} pairs checked, {matching} the same photo, {len(unclear)} unclear")
     print(f"judge the pairs in {work / 'review' / 'unclear.html'} before the next step")
 
 
@@ -71,7 +70,7 @@ def _pairs_source(config: Config, work: Path) -> str:
     """What pairs.csv was made from."""
     records = sha256((work / "photos.csv").read_bytes())
     prepared = prepared_folder(work, config.image_size, config.jpeg_quality).name
-    return f"{records} {prepared} {config.candidate_min} {config.check_min}"
+    return f"{records} {prepared} {config.partners} {config.unclear_from}"
 
 
 def _labels(config: Config, work: Path) -> pd.DataFrame:

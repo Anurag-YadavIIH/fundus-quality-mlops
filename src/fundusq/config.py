@@ -25,8 +25,7 @@ class Config:
     image_size: int
     jpeg_quality: int
     group_tolerance_px: int
-    candidate_min: float
-    check_min: float
+    partners: int
     unclear_from: int
     same_from: int
     new_group_min_images: int
@@ -38,8 +37,8 @@ class Config:
         for shares in (self.old_shares, self.new_shares):
             if not math.isclose(sum(shares.values()), 1.0):
                 raise ValueError(f"split shares must add up to 1: {shares}")
-        if not 0 < self.candidate_min <= self.check_min < 1:
-            raise ValueError("need 0 < candidate_min <= check_min < 1")
+        if self.partners < 1:
+            raise ValueError("need at least 1 partner for each photo")
         if not 0 < self.unclear_from <= self.same_from:
             raise ValueError("need 0 < unclear_from <= same_from")
 
@@ -54,8 +53,7 @@ def load_config(path: Path) -> Config:
         image_size=raw["prepare"]["size"],
         jpeg_quality=raw["prepare"]["jpeg_quality"],
         group_tolerance_px=raw["groups"]["tolerance_px"],
-        candidate_min=raw["duplicates"]["candidate_min"],
-        check_min=raw["duplicates"]["check_min"],
+        partners=raw["duplicates"]["partners"],
         unclear_from=raw["duplicates"]["unclear_from"],
         same_from=raw["duplicates"]["same_from"],
         new_group_min_images=raw["new_group"]["min_images"],

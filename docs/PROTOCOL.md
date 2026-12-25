@@ -86,6 +86,22 @@ Not covered: the same eye photographed twice, a copy turned by several degrees, 
 
 ## Changes
 
+### 2026-12-25: a first screen that allows for a shift
+
+Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs**, like the change below. It was made before any set was created and before any training.
+
+**Why.** The first screen compared photos in a fixed position, so it missed copies that are shifted. Checking the other eyes of patients who already shared a copy found 7 copies that it never picked. Two more copies scored under 0.30.
+
+**The new rule.** It replaces rules 1 and 5 of the change below. Rules 2, 3 and 4 stay as they are.
+
+1. Each photo is compared with every photo of the other patients, at every shift up to about 15% of its width. Its 5 best partners get the detail check. There is no lowest score.
+2. If two patients share a pair with 58 or more details, all pairs between their photos get the detail check too.
+3. Written before the run: if a copy is found only as a 4th or 5th best partner, 5 is raised to 10 and the search is repeated.
+
+**What the test showed.** On 36 known copies the new screen ranked 34 first, against 30 for the old one. Most of the 36 were found by the old screen, so the fair part is the 7 it missed: the new screen ranked 5 of them first. Rule 2 covers the other 2, but those 7 were found with that same rule, so this is not independent proof.
+
+**Not covered.** Copies that are strongly turned or zoomed, mirrored copies, and photos too dark to show details, unless rule 2 reaches them.
+
 ### 2026-12-25: a second check decides duplicates
 
 Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs:** the rule and its numbers were chosen after seeing pairs from the real photos. It was made before any set was created and before any training.
@@ -98,7 +114,7 @@ Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs:** the rule
 2. The second check finds small details in both photos, such as vessel branches, and counts how many line up after one shift, turn and zoom.
 3. 133 or more details: the same photo. 57 or fewer: not the same photo.
 4. From 58 to 132: a person judges the pair, without seeing any score. The answers are in `data/ids/judged_pairs.csv`. The sets step stops if an answer is missing.
-5. If copies turn up at scores from 0.30 to 0.35, the 0.30 is lowered and the search is repeated.
+5. If copies turn up at scores from 0.30 to 0.35, the 0.30 is lowered and the search is repeated. (One did, at 0.335. The change above followed.)
 
 **Where the numbers come from.** Among the 1,267 pairs, 1,242 had 57 details or fewer, 25 had 133 or more, and none were between.
 

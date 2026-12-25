@@ -5,9 +5,8 @@ false pairs were not clearly separated, because colour and brightness changes
 count as difference. Here slow changes in brightness are removed first, so what
 is left is mostly vessels, the disc edge and lesions. The code is new.
 
-`similarity` only picks candidates. On real photos it gave 0.79 to two different eyes
-and 0.40 to a real copy. `lined_up` decides: it counts small details, such as vessel
-branches, that sit in the same arrangement in both photos.
+`screen_map` only helps to pick pairs. `lined_up` decides: it counts small details, such
+as vessel branches, that sit in the same arrangement in both photos.
 """
 
 from __future__ import annotations
@@ -20,11 +19,11 @@ from fundusq.prepare import Image, field_mask
 
 Floats = NDArray[np.float32]
 # Where each detail is, and what it looks like.
-Details = tuple[Floats, NDArray[np.uint8]]
+Looks = NDArray[np.uint8]
+Details = tuple[Floats, Looks]
 
-FINE_SIDE = 256
-COARSE_SIDE = 64
-MAX_SHIFT = 0.10
+STRUCTURE_SIDE = 64
+SCREEN_SIDE = 32
 
 MAX_DETAILS = 1500
 EDGE_MARGIN = 41  # the field edge looks alike in every photo, so leave it out
@@ -32,8 +31,17 @@ CLEAR_WINNER = 0.75  # the best partner must be this much closer than the second
 MAX_OFF = 4.0  # pixels a detail may miss its place by, in a 512 px photo
 
 
-def structure(image: Image, side: int) -> Floats:
+def screen_map(image: Image) -> Floats:
+    """A small map of the structure, scaled so that a map times itself gives 1."""
+    blocks = _structure(image).reshape(SCREEN_SIDE, 2, SCREEN_SIDE, 2)
+    small = np.asarray(blocks.mean(axis=(1, 3)), np.float32)
+    length = float(np.linalg.norm(small))
+    return small / length if length > 0 else small
+
+
+def _structure(image: Image) -> Floats:
     """Local contrast of the green channel. Zero outside the retina."""
+    side = STRUCTURE_SIDE
     mask = field_mask(image)
     if mask is None:
         return np.zeros((side, side), np.float32)
@@ -58,18 +66,6 @@ def structure(image: Image, side: int) -> Floats:
     return np.asarray(result, np.float32)
 
 
-def similarity(a: Floats, b: Floats) -> float:
-    """Correlation of two structure maps after undoing a small shift. 1 is identical."""
-    (dx, dy), _ = cv2.phaseCorrelate(a, b)
-    best = _correlation(a, b)
-    limit = MAX_SHIFT * a.shape[0]
-    if abs(dx) <= limit and abs(dy) <= limit:
-        move = np.array([[1, 0, -dx], [0, 1, -dy]], np.float32)
-        moved = cv2.warpAffine(b, move, (b.shape[1], b.shape[0]))
-        best = max(best, _correlation(a, np.asarray(moved, np.float32)))
-    return best
-
-
 def details(image: Image) -> Details | None:
     """Small distinctive spots inside the retina, or None if there are too few."""
     mask = field_mask(image)
@@ -86,30 +82,33 @@ def details(image: Image) -> Details | None:
     return np.array([spot.pt for spot in spots], np.float32), np.asarray(looks, np.uint8)
 
 
+def clear_partners(a: Looks, b: Looks) -> tuple[NDArray[np.intp], NDArray[np.intp]]:
+    """Details of `a` whose best partner in `b` is much closer than the second best.
+
+    The same matches as OpenCV's brute force matcher, several times faster. The values
+    are whole numbers, and the squared distances are small enough for float32 to be exact.
+    """
+    x, y = a.astype(np.float32), b.astype(np.float32)
+    distance = (x**2).sum(1)[:, None] + (y**2).sum(1)[None, :] - 2 * (x @ y.T)
+    rows = np.arange(len(x))
+    best = distance.argmin(axis=1)
+    nearest = distance[rows, best]
+    distance[rows, best] = np.inf
+    clear = nearest < CLEAR_WINNER**2 * distance.min(axis=1)
+    return rows[clear], best[clear]
+
+
 def lined_up(a: Details | None, b: Details | None) -> int:
     """How many details of one photo land on their partner after one shift, turn and zoom."""
     if a is None or b is None:
         return 0
-    partners = [
-        best
-        for best, second in cv2.BFMatcher().knnMatch(a[1], b[1], k=2)
-        if best.distance < CLEAR_WINNER * second.distance
-    ]
-    if len(partners) < 6:
+    left, right = clear_partners(a[1], b[1])
+    if len(left) < 6:
         return 0
     move, inside = cv2.estimateAffinePartial2D(
-        a[0][[match.queryIdx for match in partners]],
-        b[0][[match.trainIdx for match in partners]],
+        a[0][left],
+        b[0][right],
         method=cv2.RANSAC,
         ransacReprojThreshold=MAX_OFF,
     )
     return 0 if move is None else int(inside.sum())
-
-
-def _correlation(a: Floats, b: Floats) -> float:
-    both = (a != 0) & (b != 0)
-    if both.sum() < 0.1 * a.size:
-        return 0.0
-    x, y = a[both] - a[both].mean(), b[both] - b[both].mean()
-    scale = float(np.sqrt((x**2).sum() * (y**2).sum()))
-    return float((x * y).sum()) / scale if scale > 0 else 0.0

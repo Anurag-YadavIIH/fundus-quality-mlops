@@ -30,8 +30,7 @@ jpeg_quality = 95
 [groups]
 tolerance_px = 40
 [duplicates]
-candidate_min = 0.25
-check_min = 0.30
+partners = 3
 unclear_from = 58
 same_from = 133
 [new_group]

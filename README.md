@@ -28,7 +28,7 @@ Open `D:\fundusq_work\review\unclear.html` before the last step. It shows the pa
 uv run fundusq --work D:\fundusq_work sets
 ```
 
-This writes `data/ids/sets.csv` and `reports/phase1_counts.json`. The photos step can be stopped and started again. The pairs step starts over if stopped, and needs about 3.3 GB of free space in the work folder while it runs.
+This writes `data/ids/sets.csv` and `reports/phase1_counts.json`. The photos step can be stopped and started again. The pairs step starts over if stopped, and needs about 2 GB of free space in the work folder while it runs.
 
 ## Checks
 
