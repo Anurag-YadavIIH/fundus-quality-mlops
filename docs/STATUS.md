@@ -5,7 +5,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 | Phase | State | Evidence | Next step |
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
-| 1. Data and protocol | Real run done. Phase review in progress | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 56 tests passing on Windows on synthetic photos | Phase review and 3 interview questions |
+| 1. Data and protocol | Real run done. Phase review in progress | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | Phase review and 3 interview questions |
 | 2. Two models | Not started | | |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
@@ -20,6 +20,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 - All 12,543 photos were found in `D:/retinaprep_data/eyepacs/train` and read. None was damaged.
 - The first duplicate rule did not work on real photos. It was replaced, and a bug in the new one was found and fixed. Every step is under "Changes" in `docs/PROTOCOL.md`.
 - 42 copies across patients were found and one of each was removed.
+- A code review found that the sets step could accept pairs made by older check code. Fixed, with a test. The sets did not change.
 - The sets step ran twice and gave the same files. A separate script found no patient and no known copy in two sets.
 
 ## Checked in the setup session

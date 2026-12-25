@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from conftest import draw_retina, jpeg
 
-from fundusq import cli, photos
+from fundusq import cli, duplicates, photos
 from fundusq.config import load_config
 from fundusq.files import sha256
 
@@ -137,6 +137,17 @@ def test_out_of_date_pairs_stop_the_run(project: Path, monkeypatch: pytest.Monke
     run(project)
     records = project / "work/photos.csv"
     records.write_bytes(records.read_bytes().replace(b"34_left,missing", b"34_left,unreadable"))
+    base = ["--config", str(project / "config.toml"), "--work", str(project / "work")]
+    with pytest.raises(ValueError, match="run the pairs step again"):
+        cli.main([*base, "sets"])
+
+
+def test_pairs_from_another_check_version_stop_the_run(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(project)
+    run(project)
+    monkeypatch.setattr(duplicates, "CHECK_VERSION", 0, raising=False)
     base = ["--config", str(project / "config.toml"), "--work", str(project / "work")]
     with pytest.raises(ValueError, match="run the pairs step again"):
         cli.main([*base, "sets"])

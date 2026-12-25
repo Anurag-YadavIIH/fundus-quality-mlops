@@ -21,6 +21,8 @@ from numpy.typing import NDArray
 from fundusq.fingerprint import SCREEN_SIDE, Details, Floats, details, lined_up, screen_map
 from fundusq.prepare import Image
 
+# Raise this when the screen or the detail count changes, so old pairs are not reused.
+CHECK_VERSION = 2
 BLOCK = 1024
 MAX_SHIFT = 5  # squares of the screen map, about 15% of its width
 WORKERS = 4

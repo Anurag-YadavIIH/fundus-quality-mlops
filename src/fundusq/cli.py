@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from fundusq import duplicates
 from fundusq.build import build_sets
 from fundusq.config import Config, load_config
 from fundusq.duplicates import decide, find_pairs, is_unclear
@@ -70,7 +71,8 @@ def _pairs_source(config: Config, work: Path) -> str:
     """What pairs.csv was made from."""
     records = sha256((work / "photos.csv").read_bytes())
     prepared = prepared_folder(work, config.image_size, config.jpeg_quality).name
-    return f"{records} {prepared} {config.partners} {config.unclear_from}"
+    check = f"check_v{duplicates.CHECK_VERSION}"
+    return f"{records} {prepared} {check} {config.partners} {config.unclear_from}"
 
 
 def _labels(config: Config, work: Path) -> pd.DataFrame:
