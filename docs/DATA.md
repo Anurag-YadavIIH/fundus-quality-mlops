@@ -45,19 +45,40 @@ The official EyeQ training part: 12,543 images from 8,614 patients. Good 8,347, 
 
 ## Counts from the real photos
 
-To be filled from `reports/phase1_counts.json`.
+From `reports/phase1_counts.json`, made on 2026-12-26. The duplicate check was changed after seeing real pairs, before the sets were made. See "Changes" in `docs/PROTOCOL.md`.
 
 | Item | Value |
 |---|---|
-| Missing or damaged photos | |
-| Photos with no clear field | |
-| Different original sizes | |
-| Resolution groups | |
-| Matching pairs across patients | |
-| Duplicates removed | |
-| Duplicate clusters with different grades | |
-| New group | |
-| Photos left out as mixed | |
+| Missing or damaged photos | 0 of 12,543 |
+| Photos with no clear field | 23 |
+| Photos enlarged to reach 512 px | 11 |
+| Different original sizes | 28 |
+| Resolution groups | 18 |
+| Matching pairs across patients | 42 |
+| Duplicates removed | 42 |
+| Duplicate clusters with different grades | 2 of 42 |
+| New group | 2592x1944: 2,798 photos, 801 Reject, before duplicates are removed |
+| Photos left out as mixed | 0 |
+
+| Set | Photos | Patients | Good | Usable | Reject |
+|---|---|---|---|---|---|
+| `old_train` | 4,368 | 2,999 | 2,981 | 700 | 687 |
+| `old_validation` | 971 | 667 | 662 | 155 | 154 |
+| `old_gate` | 1,456 | 998 | 992 | 236 | 228 |
+| `old_replay_threshold` | 728 | 504 | 494 | 121 | 113 |
+| `old_replay_check` | 728 | 504 | 497 | 121 | 110 |
+| `old_locked_test` | 1,456 | 999 | 998 | 232 | 226 |
+| `new_label_pool` | 1,397 | 962 | 842 | 155 | 400 |
+| `new_gate` | 699 | 481 | 416 | 79 | 204 |
+| `new_locked_test` | 698 | 479 | 426 | 75 | 197 |
+
+**What to keep in mind.**
+
+- The new group is not only a different size. 28.7% of its photos are Reject, against 15.6% in the old groups. So a drift alert may come from the change in quality, not from the resolution.
+- The 2592x1944 group has a different shape from most others (4:3, not 3:2). The prepared copies keep the aspect ratio, so this can show.
+- Two of the 42 copies got a different grade from their twin. The labels are not perfect.
+- 4 patients have a left and a right photo that look like the same photo (133 or more matching details), and 6 more are unclear. A person has not looked at them, and they were not removed. They cannot cross sets, because a patient stays in one set.
+- Some copies may still be missed. We did not measure how many.
 
 ## How each photo is prepared
 

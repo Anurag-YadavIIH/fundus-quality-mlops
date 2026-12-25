@@ -1,0 +1,250 @@
+{
+  "labels_sha256": "34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480",
+  "config_sha256": "ed87d82c6880346a874ea30ad2da629f6ec74ace0d4aef08c7799657d43ec9e5",
+  "sets_sha256": "9edcba9761ca46f76a9e53371d13d0204744c1aca63536807e4dbf402419a804",
+  "images": 12543,
+  "patients": 8614,
+  "photo_status": {
+    "ok": 12543
+  },
+  "no_clear_field": 23,
+  "enlarged_to_fit": 11,
+  "original_sizes": 28,
+  "pairs_checked_in_detail": 108233,
+  "pairs_judged_by_a_person": 5,
+  "matching_pairs": 42,
+  "duplicate_clusters": 42,
+  "largest_cluster": 2,
+  "clusters_with_different_grades": 2,
+  "duplicates_removed": 42,
+  "largest_linked_unit": 4,
+  "new_group": "2592x1944",
+  "groups_before_removal": [
+    {
+      "group": "3888x2592",
+      "images": 3807,
+      "patients": 2630,
+      "Good": 2818,
+      "Usable": 519,
+      "Reject": 470
+    },
+    {
+      "group": "2592x1944",
+      "images": 2798,
+      "patients": 1924,
+      "Good": 1688,
+      "Usable": 309,
+      "Reject": 801
+    },
+    {
+      "group": "4752x3168",
+      "images": 1551,
+      "patients": 1074,
+      "Good": 1054,
+      "Usable": 236,
+      "Reject": 261
+    },
+    {
+      "group": "3504x2336",
+      "images": 1463,
+      "patients": 1177,
+      "Good": 430,
+      "Usable": 613,
+      "Reject": 420
+    },
+    {
+      "group": "4928x3264",
+      "images": 1064,
+      "patients": 597,
+      "Good": 1031,
+      "Usable": 11,
+      "Reject": 22
+    },
+    {
+      "group": "3008x2000",
+      "images": 522,
+      "patients": 339,
+      "Good": 407,
+      "Usable": 39,
+      "Reject": 76
+    },
+    {
+      "group": "4288x2848",
+      "images": 472,
+      "patients": 315,
+      "Good": 336,
+      "Usable": 64,
+      "Reject": 72
+    },
+    {
+      "group": "1792x1184",
+      "images": 306,
+      "patients": 171,
+      "Good": 288,
+      "Usable": 18,
+      "Reject": 0
+    },
+    {
+      "group": "3215x2136",
+      "images": 231,
+      "patients": 137,
+      "Good": 211,
+      "Usable": 4,
+      "Reject": 16
+    },
+    {
+      "group": "2816x1880",
+      "images": 108,
+      "patients": 87,
+      "Good": 8,
+      "Usable": 39,
+      "Reject": 61
+    },
+    {
+      "group": "2496x1664",
+      "images": 70,
+      "patients": 57,
+      "Good": 26,
+      "Usable": 11,
+      "Reject": 33
+    },
+    {
+      "group": "2196x1957",
+      "images": 68,
+      "patients": 49,
+      "Good": 12,
+      "Usable": 4,
+      "Reject": 52
+    },
+    {
+      "group": "3264x2448",
+      "images": 47,
+      "patients": 35,
+      "Good": 30,
+      "Usable": 2,
+      "Reject": 15
+    },
+    {
+      "group": "400x315",
+      "images": 11,
+      "patients": 8,
+      "Good": 0,
+      "Usable": 5,
+      "Reject": 6
+    },
+    {
+      "group": "1620x1444",
+      "images": 9,
+      "patients": 5,
+      "Good": 0,
+      "Usable": 0,
+      "Reject": 9
+    },
+    {
+      "group": "5184x3456",
+      "images": 9,
+      "patients": 7,
+      "Good": 7,
+      "Usable": 2,
+      "Reject": 0
+    },
+    {
+      "group": "1444x1444",
+      "images": 6,
+      "patients": 4,
+      "Good": 0,
+      "Usable": 0,
+      "Reject": 6
+    },
+    {
+      "group": "2048x1536",
+      "images": 1,
+      "patients": 1,
+      "Good": 1,
+      "Usable": 0,
+      "Reject": 0
+    }
+  ],
+  "sets": [
+    {
+      "set": "old_train",
+      "images": 4368,
+      "patients": 2999,
+      "Good": 2981,
+      "Usable": 700,
+      "Reject": 687
+    },
+    {
+      "set": "old_gate",
+      "images": 1456,
+      "patients": 998,
+      "Good": 992,
+      "Usable": 236,
+      "Reject": 228
+    },
+    {
+      "set": "old_locked_test",
+      "images": 1456,
+      "patients": 999,
+      "Good": 998,
+      "Usable": 232,
+      "Reject": 226
+    },
+    {
+      "set": "new_label_pool",
+      "images": 1397,
+      "patients": 962,
+      "Good": 842,
+      "Usable": 155,
+      "Reject": 400
+    },
+    {
+      "set": "old_validation",
+      "images": 971,
+      "patients": 667,
+      "Good": 662,
+      "Usable": 155,
+      "Reject": 154
+    },
+    {
+      "set": "old_replay_check",
+      "images": 728,
+      "patients": 504,
+      "Good": 497,
+      "Usable": 121,
+      "Reject": 110
+    },
+    {
+      "set": "old_replay_threshold",
+      "images": 728,
+      "patients": 504,
+      "Good": 494,
+      "Usable": 121,
+      "Reject": 113
+    },
+    {
+      "set": "new_gate",
+      "images": 699,
+      "patients": 481,
+      "Good": 416,
+      "Usable": 79,
+      "Reject": 204
+    },
+    {
+      "set": "new_locked_test",
+      "images": 698,
+      "patients": 479,
+      "Good": 426,
+      "Usable": 75,
+      "Reject": 197
+    },
+    {
+      "set": "duplicate",
+      "images": 42,
+      "patients": 28,
+      "Good": 39,
+      "Usable": 2,
+      "Reject": 1
+    }
+  ]
+}

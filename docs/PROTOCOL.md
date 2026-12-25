@@ -116,6 +116,8 @@ Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs**, like the
 
 **Second run, 2026-12-26: a bug.** It checked 108,330 pairs and gave 49 copies and 65 unclear pairs. A few photos matched many unrelated ones, which real copies do not do. The detail count had a bug, described in the next change. The copy found as a 4th best partner was one of these false matches, so 5 was enough after all. We keep 10, because it only checks more. The counts from these two runs are not used.
 
+**Final run, 2026-12-26, with the bug fixed.** It checked 108,233 pairs. 39 had 133 or more details. 5 were unclear, and Anurag had already judged all of them: 3 the same, 2 different. That gives 42 copies. No pair had between 60 and 114 details. No copy was found only as a 3rd to 10th best partner. 40 came from the screen and 2 only from the other-eye rule.
+
 **Not covered.** Copies that are strongly turned or zoomed, mirrored copies, and photos too dark to show details, unless rule 2 reaches them.
 
 ### 2026-12-25: a second check decides duplicates
