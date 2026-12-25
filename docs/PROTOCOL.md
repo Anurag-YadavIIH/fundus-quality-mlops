@@ -98,6 +98,8 @@ Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs**, like the
 2. If two patients share a pair with 58 or more details, all pairs between their photos get the detail check too.
 3. Written before the run: if a copy is found only as a 4th or 5th best partner, 5 is raised to 10 and the search is repeated.
 
+**First run, 2026-12-25.** It checked 55,097 pairs and found all 36 known copies and 6 new ones. 33 pairs were unclear. One new copy was found only as a 4th best partner, so rule 3 applied and 5 became 10. Written before the second run: the search stops at 10. Copies found only as 6th to 10th best partner are counted and reported, as a sign of how many may still be missed.
+
 **What the test showed.** On 36 known copies the new screen ranked 34 first, against 30 for the old one. Most of the 36 were found by the old screen, so the fair part is the 7 it missed: the new screen ranked 5 of them first. Rule 2 covers the other 2, but those 7 were found with that same rule, so this is not independent proof.
 
 **Not covered.** Copies that are strongly turned or zoomed, mirrored copies, and photos too dark to show details, unless rule 2 reaches them.

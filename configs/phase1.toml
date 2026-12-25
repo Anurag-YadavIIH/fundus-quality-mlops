@@ -22,7 +22,7 @@ tolerance_px = 100
 
 [duplicates]
 # A quick screen picks this many partners for each photo. They get the detail check.
-partners = 5
+partners = 10
 # Details that line up. From `same_from` it is the same photo, below `unclear_from`
 # it is not, and a person judges the pairs between.
 unclear_from = 58
