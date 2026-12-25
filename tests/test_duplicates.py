@@ -133,6 +133,25 @@ def test_a_photo_with_no_structure_gets_no_partners() -> None:
     assert best_partners(np.stack([eye, blank, blank]), np.arange(3), 2) == {}
 
 
+def test_many_details_on_one_spot_do_not_count() -> None:
+    # On real photos, one photo with few details "matched" over 20 unrelated ones this way:
+    # the fit shrank the other photo to a single dot.
+    rng = np.random.default_rng(0)
+    looks = rng.integers(0, 200, (20, 128))
+    places = np.asarray(rng.uniform(0, 512, (20, 2)), np.float32)
+    many = np.asarray(rng.uniform(0, 512, (200, 2)), np.float32)
+    like_the_first = np.asarray(looks[0] + rng.integers(0, 5, (200, 128)), np.uint8)
+    assert lined_up((many, like_the_first), (places, np.asarray(looks, np.uint8))) == 0
+
+
+def test_a_fit_with_an_impossible_zoom_does_not_count() -> None:
+    rng = np.random.default_rng(0)
+    looks = np.asarray(rng.integers(0, 255, (60, 128)), np.uint8)
+    places = np.asarray(rng.uniform(0, 512, (60, 2)), np.float32)
+    assert lined_up((places, looks), (places, looks)) == 60
+    assert lined_up((places, looks), (places * 0.1 + 200, looks)) == 0
+
+
 def test_other_eyes_of_matched_patients_are_checked(tmp_path: Path) -> None:
     one, two, three = (draw_retina(seed) for seed in (1, 2, 3))
     # The right eyes of patients 1 and 2 each have a better partner elsewhere.
@@ -198,7 +217,7 @@ def test_matching_agrees_with_opencv() -> None:
         for best, other in cv2.BFMatcher().knnMatch(*looks, k=2)
         if best.distance < 0.75 * other.distance
     ]
-    left, right = clear_partners(first[1], second[1])
+    left, right, _ = clear_partners(first[1], second[1])
     assert list(zip(left.tolist(), right.tolist(), strict=True)) == expected
     assert len(expected) > 50
 

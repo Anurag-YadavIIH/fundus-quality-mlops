@@ -29,6 +29,7 @@ MAX_DETAILS = 1500
 EDGE_MARGIN = 41  # the field edge looks alike in every photo, so leave it out
 CLEAR_WINNER = 0.75  # the best partner must be this much closer than the second best
 MAX_OFF = 4.0  # pixels a detail may miss its place by, in a 512 px photo
+MAX_ZOOM = 2.0  # prepared photos show the retina at one size, so a copy is near 1
 
 
 def screen_map(image: Image) -> Floats:
@@ -82,8 +83,10 @@ def details(image: Image) -> Details | None:
     return np.array([spot.pt for spot in spots], np.float32), np.asarray(looks, np.uint8)
 
 
-def clear_partners(a: Looks, b: Looks) -> tuple[NDArray[np.intp], NDArray[np.intp]]:
+def clear_partners(a: Looks, b: Looks) -> tuple[NDArray[np.intp], NDArray[np.intp], Floats]:
     """Details of `a` whose best partner in `b` is much closer than the second best.
+
+    Returns the rows in `a`, their partners in `b`, and the squared distances.
 
     The same matches as OpenCV's brute force matcher, several times faster. The values
     are whole numbers, and the squared distances are small enough for float32 to be exact.
@@ -95,14 +98,22 @@ def clear_partners(a: Looks, b: Looks) -> tuple[NDArray[np.intp], NDArray[np.int
     nearest = distance[rows, best]
     distance[rows, best] = np.inf
     clear = nearest < CLEAR_WINNER**2 * distance.min(axis=1)
-    return rows[clear], best[clear]
+    return rows[clear], best[clear], nearest[clear]
 
 
 def lined_up(a: Details | None, b: Details | None) -> int:
-    """How many details of one photo land on their partner after one shift, turn and zoom."""
+    """How many details of one photo land on their partner after one shift, turn and zoom.
+
+    Without the two guards, a fit that shrinks one photo to a dot counts every detail
+    whose partner is at that dot. On real photos that gave up to 235 false points.
+    """
     if a is None or b is None:
         return 0
-    left, right = clear_partners(a[1], b[1])
+    left, right, distance = clear_partners(a[1], b[1])
+    # Each detail of `b` keeps only its closest partner.
+    closest_first = np.argsort(distance, kind="stable")
+    keep = np.sort(closest_first[np.unique(right[closest_first], return_index=True)[1]])
+    left, right = left[keep], right[keep]
     if len(left) < 6:
         return 0
     move, inside = cv2.estimateAffinePartial2D(
@@ -111,4 +122,6 @@ def lined_up(a: Details | None, b: Details | None) -> int:
         method=cv2.RANSAC,
         ransacReprojThreshold=MAX_OFF,
     )
-    return 0 if move is None else int(inside.sum())
+    if move is None or not 1 / MAX_ZOOM <= np.hypot(move[0, 0], move[1, 0]) <= MAX_ZOOM:
+        return 0
+    return int(inside.sum())

@@ -86,6 +86,18 @@ Not covered: the same eye photographed twice, a copy turned by several degrees, 
 
 ## Changes
 
+### 2026-12-26: a bug fix in the detail count
+
+Made after seeing the second run of the search, before any set was created and before any training. The limits of 57 and 133 did not change.
+
+**The bug.** The check looks for one shift, turn and zoom that places the details of one photo on the other. If many details picked the same partner, it could shrink a whole photo to one dot, at zoom 0, and count every detail on that dot. This gave up to 235 false points.
+
+**How it was found.** The same few photos kept matching unrelated patients. Of the 33 unclear pairs in the first run, Anurag called 30 different and 3 the same, before the bug was known. The 30 all had zoom 0. The 3 had a zoom near 1.
+
+**The fix.** Each detail can be used only once, and the zoom must be between one half and double.
+
+**The effect.** On 442 real pairs, the 42 with a normal zoom and 58 or more details still have 115 or more. All others have 59 or fewer.
+
 ### 2026-12-25: a first screen that allows for a shift
 
 Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs**, like the change below. It was made before any set was created and before any training.
@@ -101,6 +113,8 @@ Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs**, like the
 **First run, 2026-12-25.** It checked 55,097 pairs and found all 36 known copies and 6 new ones. 33 pairs were unclear. One new copy was found only as a 4th best partner, so rule 3 applied and 5 became 10. Written before the second run: the search stops at 10. Copies found only as 6th to 10th best partner are counted and reported, as a sign of how many may still be missed.
 
 **What the test showed.** On 36 known copies the new screen ranked 34 first, against 30 for the old one. Most of the 36 were found by the old screen, so the fair part is the 7 it missed: the new screen ranked 5 of them first. Rule 2 covers the other 2, but those 7 were found with that same rule, so this is not independent proof.
+
+**Second run, 2026-12-26: a bug.** It checked 108,330 pairs and gave 49 copies and 65 unclear pairs. A few photos matched many unrelated ones, which real copies do not do. The detail count had a bug, described in the next change. The copy found as a 4th best partner was one of these false matches, so 5 was enough after all. We keep 10, because it only checks more. The counts from these two runs are not used.
 
 **Not covered.** Copies that are strongly turned or zoomed, mirrored copies, and photos too dark to show details, unless rule 2 reaches them.
 
