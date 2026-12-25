@@ -22,7 +22,7 @@ uv run fundusq --work D:\fundusq_work photos --originals D:\retinaprep_data\eyep
 uv run fundusq --work D:\fundusq_work pairs
 ```
 
-Look at `D:\fundusq_work\review\borderline.jpg` before the last step. It shows the pairs closest to the duplicate cut-off.
+Open `D:\fundusq_work\review\unclear.html` before the last step. It shows the pairs that the duplicate check could not decide. Write yes or no for each in `data/ids/judged_pairs.csv`, with the columns `image_a,image_b,same`.
 
 ```powershell
 uv run fundusq --work D:\fundusq_work sets

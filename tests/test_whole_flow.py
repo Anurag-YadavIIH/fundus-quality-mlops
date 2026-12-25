@@ -25,13 +25,15 @@ file = "labels.csv"
 sha256 = "{digest}"
 rows = {rows}
 [prepare]
-size = 256
+size = 512
 jpeg_quality = 95
 [groups]
 tolerance_px = 40
 [duplicates]
 candidate_min = 0.25
-duplicate_min = 0.40
+check_min = 0.30
+unclear_from = 58
+same_from = 133
 [new_group]
 min_images = 8
 min_reject = 2
@@ -93,7 +95,7 @@ def test_flow_is_correct_and_repeatable(project: Path, monkeypatch: pytest.Monke
     assert report["new_group"] == "500x500"
     assert report["photo_status"] == {"missing": 1, "ok": 33}
     assert report["sets_sha256"] == sha256(first[0])
-    assert (project / "work/review/borderline.jpg").exists()
+    assert (project / "work/review/unclear.html").exists()
     # EyeQ labels are not ours to pass on, so no grade may reach the ID list.
     assert "grade" not in table.columns
 
@@ -102,6 +104,27 @@ def test_flow_is_correct_and_repeatable(project: Path, monkeypatch: pytest.Monke
     (project / "second/labels/labels.csv").write_bytes(labels)
     run(project, "second")
     assert (sets_file.read_bytes(), report_file.read_bytes()) == first
+
+
+def test_an_unclear_pair_stops_the_sets_until_it_is_judged(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(project)
+    settings = project / "config.toml"
+    text = settings.read_text(encoding="utf-8")
+    settings.write_text(text.replace("same_from = 133", "same_from = 100000"), encoding="utf-8")
+    with pytest.raises(ValueError, match="1 unclear pairs are not judged"):
+        run(project)
+    page = (project / "work/review/unclear.html").read_text(encoding="utf-8")
+    assert "1_left.jpg" in page
+    assert "33_left.jpg" in page
+    judged = project / "data/ids/judged_pairs.csv"
+    judged.parent.mkdir(parents=True)
+    judged.write_text("image_a,image_b,same\n1_left,33_left,no\n", encoding="utf-8")
+    base = ["--config", str(settings), "--work", str(project / "work")]
+    cli.main([*base, "sets"])
+    report = json.loads((project / "reports/phase1_counts.json").read_text())
+    assert (report["matching_pairs"], report["pairs_judged_by_a_person"]) == (0, 1)
 
 
 def test_real_settings_load() -> None:

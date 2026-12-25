@@ -8,6 +8,7 @@ The code is new.
 
 from __future__ import annotations
 
+from functools import lru_cache
 from itertools import groupby
 from pathlib import Path
 from typing import BinaryIO
@@ -17,7 +18,16 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from fundusq.fingerprint import COARSE_SIDE, FINE_SIDE, Floats, similarity, structure
+from fundusq.fingerprint import (
+    COARSE_SIDE,
+    FINE_SIDE,
+    Details,
+    Floats,
+    details,
+    lined_up,
+    similarity,
+    structure,
+)
 from fundusq.prepare import Image
 
 BLOCK = 1024
@@ -104,10 +114,55 @@ def _candidates(coarse: Floats, patients: NDArray[np.int64], minimum: float) -> 
     return found
 
 
-def merge_matching(pairs: pd.DataFrame, duplicate_min: float) -> list[list[str]]:
+def count_points(pairs: pd.DataFrame, prepared: Path, check_min: float) -> list[int]:
+    """Details that line up in each pair. Pairs under `check_min` are not checked and get 0."""
+
+    @lru_cache(maxsize=1500)
+    def details_of(image_id: str) -> Details | None:
+        return details(read_prepared(prepared, image_id))
+
+    counts = []
+    checked, total = 0, int((pairs["score"] >= check_min).sum())
+    for a, b, score in zip(pairs["image_a"], pairs["image_b"], pairs["score"], strict=True):
+        if score < check_min:
+            counts.append(0)
+            continue
+        counts.append(lined_up(details_of(a), details_of(b)))
+        checked += 1
+        if checked % 1000 == 0 or checked == total:
+            print(f"checked: {checked}/{total}")
+    return counts
+
+
+def is_unclear(pairs: pd.DataFrame, unclear_from: int, same_from: int) -> pd.Series[bool]:
+    return (pairs["points"] >= unclear_from) & (pairs["points"] < same_from)
+
+
+def decide(
+    pairs: pd.DataFrame, judged: pd.DataFrame, unclear_from: int, same_from: int
+) -> pd.Series[bool]:
+    """Say for each pair if it is the same photo. A person judges the unclear ones."""
+    if not judged["same"].isin(["yes", "no"]).all():
+        raise ValueError("judged pairs must say yes or no")
+    names = zip(judged["image_a"], judged["image_b"], strict=True)
+    answers = dict(zip(names, judged["same"] == "yes", strict=True))
+    same = pairs["points"] >= same_from
+    unclear = pairs[is_unclear(pairs, unclear_from, same_from)]
+    waiting = 0
+    for row, a, b in zip(unclear.index, unclear["image_a"], unclear["image_b"], strict=True):
+        if (a, b) in answers:
+            same[row] = answers[a, b]
+        else:
+            waiting += 1
+    if waiting:
+        raise ValueError(f"{waiting} unclear pairs are not judged yet. Look at the review page.")
+    return same
+
+
+def merge_matching(pairs: pd.DataFrame) -> list[list[str]]:
     """Clusters in which every photo matches every other photo."""
-    strong = pairs[pairs["score"] >= duplicate_min].sort_values(
-        ["score", "image_a", "image_b"], ascending=[False, True, True]
+    strong = pairs[pairs["same"]].sort_values(
+        ["points", "image_a", "image_b"], ascending=[False, True, True]
     )
     ordered: list[Pair] = list(zip(strong["image_a"], strong["image_b"], strict=True))
     matched = {frozenset(pair) for pair in ordered}

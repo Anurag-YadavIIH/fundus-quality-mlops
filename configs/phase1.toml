@@ -23,7 +23,12 @@ tolerance_px = 100
 [duplicates]
 # Quick screen on 64 px maps, then a careful check on 256 px maps.
 candidate_min = 0.25
-duplicate_min = 0.40
+# Pairs with this score or more get the detail check, which decides.
+check_min = 0.30
+# Details that line up. From `same_from` it is the same photo, below `unclear_from`
+# it is not, and a person judges the pairs between.
+unclear_from = 58
+same_from = 133
 
 [new_group]
 min_images = 800

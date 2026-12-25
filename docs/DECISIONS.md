@@ -38,3 +38,4 @@ Choices inside the approved plan. Anurag can still change them, because no real 
 | 2026-12-23 | CI runs on Linux and Windows. | Linux only. | The real run is on a Windows laptop. |
 | 2026-12-24 | A second run on the same work folder stops with an error. | Retry the failed write. | Two runs at once made both fail on Windows. A retry would hide the clash. |
 | 2026-12-24 | Make each detailed map once and keep it on disk during the pairs step. | Leave the code and wait a few hours; several processes. | Maps were made again for almost every pair. Scores were identical on 400 real photos. The laptop has little free memory for more processes. |
+| 2026-12-25 | Decide duplicates by counting details that line up. Post hoc for the pairs, before any set or training. Agreed. | Move the 0.40 cut-off; also limit how many matches one photo may have. | Real copies scored as low as 0.40 and different photos as high as 0.79, so no single cut-off works. See `docs/PROTOCOL.md`. |

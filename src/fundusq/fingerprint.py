@@ -4,6 +4,10 @@
 false pairs were not clearly separated, because colour and brightness changes
 count as difference. Here slow changes in brightness are removed first, so what
 is left is mostly vessels, the disc edge and lesions. The code is new.
+
+`similarity` only picks candidates. On real photos it gave 0.79 to two different eyes
+and 0.40 to a real copy. `lined_up` decides: it counts small details, such as vessel
+branches, that sit in the same arrangement in both photos.
 """
 
 from __future__ import annotations
@@ -15,10 +19,17 @@ from numpy.typing import NDArray
 from fundusq.prepare import Image, field_mask
 
 Floats = NDArray[np.float32]
+# Where each detail is, and what it looks like.
+Details = tuple[Floats, NDArray[np.uint8]]
 
 FINE_SIDE = 256
 COARSE_SIDE = 64
 MAX_SHIFT = 0.10
+
+MAX_DETAILS = 1500
+EDGE_MARGIN = 41  # the field edge looks alike in every photo, so leave it out
+CLEAR_WINNER = 0.75  # the best partner must be this much closer than the second best
+MAX_OFF = 4.0  # pixels a detail may miss its place by, in a 512 px photo
 
 
 def structure(image: Image, side: int) -> Floats:
@@ -57,6 +68,42 @@ def similarity(a: Floats, b: Floats) -> float:
         moved = cv2.warpAffine(b, move, (b.shape[1], b.shape[0]))
         best = max(best, _correlation(a, np.asarray(moved, np.float32)))
     return best
+
+
+def details(image: Image) -> Details | None:
+    """Small distinctive spots inside the retina, or None if there are too few."""
+    mask = field_mask(image)
+    if mask is None:
+        return None
+    bordered = cv2.copyMakeBorder(mask.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    core = cv2.erode(bordered, np.ones((EDGE_MARGIN, EDGE_MARGIN), np.uint8))[1:-1, 1:-1]
+    green = cv2.createCLAHE(3.0, (8, 8)).apply(image[:, :, 1])
+    spots, looks = cv2.SIFT.create(MAX_DETAILS, contrastThreshold=0.02).detectAndCompute(
+        green, core
+    )
+    if len(spots) < 8:
+        return None
+    return np.array([spot.pt for spot in spots], np.float32), np.asarray(looks, np.uint8)
+
+
+def lined_up(a: Details | None, b: Details | None) -> int:
+    """How many details of one photo land on their partner after one shift, turn and zoom."""
+    if a is None or b is None:
+        return 0
+    partners = [
+        best
+        for best, second in cv2.BFMatcher().knnMatch(a[1], b[1], k=2)
+        if best.distance < CLEAR_WINNER * second.distance
+    ]
+    if len(partners) < 6:
+        return 0
+    move, inside = cv2.estimateAffinePartial2D(
+        a[0][[match.queryIdx for match in partners]],
+        b[0][[match.trainIdx for match in partners]],
+        method=cv2.RANSAC,
+        ransacReprojThreshold=MAX_OFF,
+    )
+    return 0 if move is None else int(inside.sum())
 
 
 def _correlation(a: Floats, b: Floats) -> float:

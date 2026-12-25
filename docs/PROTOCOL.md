@@ -76,6 +76,8 @@ Go back to the previous version if any of these happens:
 
 ## Duplicates
 
+**This rule was replaced on 2026-12-25. See "Changes".** The first version is kept below as it was approved.
+
 A pair counts as the same photo at a structure score of 0.40 or more. The score compares local contrast after undoing a small shift.
 
 This cut-off was set on five sample photos from the EyeQ repo, so it is a starting point. On those, altered copies of one photo scored 0.41 or more, except one very dark photo that was darkened further and scored 0. Different or mirrored eyes scored 0.20 or less. Before the sets are made, a person checks the 40 pairs nearest the cut-off. If the cut-off has to move, it moves before training and the change is written below.
@@ -84,4 +86,22 @@ Not covered: the same eye photographed twice, a copy turned by several degrees, 
 
 ## Changes
 
-None.
+### 2026-12-25: a second check decides duplicates
+
+Approved by Anurag on 2026-12-25. **Post hoc for the duplicate pairs:** the rule and its numbers were chosen after seeing pairs from the real photos. It was made before any set was created and before any training.
+
+**Why.** On the real photos the structure score did not separate copies from other pairs. 1,267 pairs reached 0.40, with no gap in the scores, and one photo matched 71 others. Anurag looked at the 40 pairs nearest the cut-off and found them to be different photos. A later blind check showed that one of the 40 was a real copy.
+
+**The new rule.**
+
+1. The structure score only picks candidates. Every pair at 0.30 or more gets the second check.
+2. The second check finds small details in both photos, such as vessel branches, and counts how many line up after one shift, turn and zoom.
+3. 133 or more details: the same photo. 57 or fewer: not the same photo.
+4. From 58 to 132: a person judges the pair, without seeing any score. The answers are in `data/ids/judged_pairs.csv`. The sets step stops if an answer is missing.
+5. If copies turn up at scores from 0.30 to 0.35, the 0.30 is lowered and the search is repeated.
+
+**Where the numbers come from.** Among the 1,267 pairs, 1,242 had 57 details or fewer, 25 had 133 or more, and none were between.
+
+**How it was checked.** Anurag judged 16 pairs with the scores hidden, and agreed with the second check on all 16: 8 the same and 8 different. The pairs were picked on purpose to be hard, not at random, so this is not an error rate.
+
+**Not covered.** Copies that the first screen never picks, mirrored copies, and photos too dark to show details. The same eye photographed twice may also count as the same photo if its vessels line up.

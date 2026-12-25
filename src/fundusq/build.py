@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from fundusq.config import Config
-from fundusq.duplicates import choose_removed, merge_matching
+from fundusq.duplicates import choose_removed, is_unclear, merge_matching
 from fundusq.groups import assign_groups, choose_new_group
 from fundusq.splits import assign_sets, link_patients, split_new_and_old
 
@@ -25,7 +25,10 @@ class Phase1Sets:
 def build_sets(
     labels: pd.DataFrame, records: pd.DataFrame, pairs: pd.DataFrame, config: Config
 ) -> Phase1Sets:
-    """Group, remove duplicates, hold out the new group, and split."""
+    """Group, remove duplicates, hold out the new group, and split.
+
+    `pairs` needs the column `same`, from `decide`.
+    """
     table = labels.merge(records, on="image_id", how="left", validate="one_to_one")
     table["group"], table["set"], table["side"] = "", "unusable", ""
     usable = table[table["status"] == "ok"].copy()
@@ -36,12 +39,12 @@ def build_sets(
         )
 
     usable["group"] = assign_groups(usable, config.group_tolerance_px)
-    usable["unit"] = link_patients(usable, pairs, config.duplicate_min)
+    usable["unit"] = link_patients(usable, pairs)
     largest_unit = int(usable["unit"].value_counts().iloc[0])
     if largest_unit > max(2, config.max_unit_share * len(usable)):
         raise ValueError(f"{largest_unit} photos are chained by duplicate pairs. Stop and look.")
 
-    clusters = merge_matching(pairs, config.duplicate_min)
+    clusters = merge_matching(pairs)
     removed = choose_removed(clusters, usable)
     is_removed = usable["image_id"].isin(removed)
     kept = usable[~is_removed].copy()
@@ -65,8 +68,12 @@ def build_sets(
         "no_clear_field": int((~usable["field_found"].astype(bool)).sum()),
         "enlarged_to_fit": int(usable["upsampled"].astype(bool).sum()),
         "original_sizes": len(usable[["width", "height"]].drop_duplicates()),
-        "matching_pairs": int((pairs["score"] >= config.duplicate_min).sum()),
-        "near_miss_pairs": int((pairs["score"] < config.duplicate_min).sum()),
+        "candidate_pairs": len(pairs),
+        "pairs_checked_in_detail": int((pairs["score"] >= config.check_min).sum()),
+        "pairs_judged_by_a_person": int(
+            is_unclear(pairs, config.unclear_from, config.same_from).sum()
+        ),
+        "matching_pairs": int(pairs["same"].sum()),
         "duplicate_clusters": len(clusters),
         "largest_cluster": max((len(c) for c in clusters), default=0),
         "clusters_with_different_grades": sum(

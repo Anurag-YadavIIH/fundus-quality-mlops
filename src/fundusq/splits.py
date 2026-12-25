@@ -10,9 +10,7 @@ import pandas as pd
 WORST_FIRST = ["Reject", "Usable", "Good"]
 
 
-def link_patients(
-    photos: pd.DataFrame, pairs: pd.DataFrame, duplicate_min: float
-) -> pd.Series[int]:
+def link_patients(photos: pd.DataFrame, pairs: pd.DataFrame) -> pd.Series[int]:
     """Give each photo a unit: its patient, joined with any patient sharing a photo.
 
     This uses every matching pair, also when A matches B and B matches C but A
@@ -28,7 +26,7 @@ def link_patients(
             patient = parent[patient]
         return patient
 
-    strong = pairs[pairs["score"] >= duplicate_min]
+    strong = pairs[pairs["same"]]
     for a, b in zip(strong["image_a"], strong["image_b"], strict=True):
         first, second = sorted((root(patient_of[a]), root(patient_of[b])))
         parent[second] = first

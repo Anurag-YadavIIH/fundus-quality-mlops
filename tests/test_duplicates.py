@@ -8,8 +8,15 @@ import pytest
 from conftest import draw_retina, jpeg
 
 from fundusq import duplicates
-from fundusq.duplicates import choose_removed, find_pairs, merge_matching, read_prepared
-from fundusq.fingerprint import FINE_SIDE, similarity, structure
+from fundusq.duplicates import (
+    choose_removed,
+    count_points,
+    decide,
+    find_pairs,
+    merge_matching,
+    read_prepared,
+)
+from fundusq.fingerprint import FINE_SIDE, details, lined_up, similarity, structure
 from fundusq.photos import process_photo
 from fundusq.prepare import Image, prepare
 
@@ -55,6 +62,64 @@ def test_other_eyes_and_mirrored_eyes_do_not_match() -> None:
 def test_black_photos_do_not_match_each_other() -> None:
     black = np.zeros((600, 800, 3), np.uint8)
     assert score(black, black) == 0.0
+    assert points(black, black) == 0
+
+
+def points(a: Image, b: Image) -> int:
+    return lined_up(details(prepare(a, 512).image), details(prepare(b, 512).image))
+
+
+def turned(image: Image) -> Image:
+    height, width = image.shape[:2]
+    move = cv2.getRotationMatrix2D((width / 2, height / 2), 7, 1.0)
+    return cv2.warpAffine(image, move, (width, height)).astype(np.uint8)
+
+
+@pytest.mark.parametrize("change", [saved_again, recoloured, half_size, shifted, turned])
+def test_details_line_up_in_a_copy_and_not_in_another_eye(
+    change: Callable[[Image], Image],
+) -> None:
+    original = draw_retina(1)
+    copy = points(original, change(original))
+    others = [points(original, draw_retina(seed)) for seed in range(2, 6)]
+    assert copy > 3 * max(others)
+
+
+def test_only_pairs_above_the_check_score_are_counted(tmp_path: Path) -> None:
+    for name, seed in {"1_left": 1, "2_left": 1, "3_left": 3}.items():
+        (tmp_path / f"{name}.jpeg").write_bytes(jpeg(draw_retina(seed)))
+        process_photo(name, tmp_path, tmp_path / "prepared", 512, 95)
+    rows = [("1_left", "2_left", 0.9), ("1_left", "3_left", 0.5), ("2_left", "3_left", 0.2)]
+    pairs = pd.DataFrame(rows, columns=["image_a", "image_b", "score"])
+    copy, other, unchecked = count_points(pairs, tmp_path / "prepared", 0.3)
+    assert copy > 3 * other
+    assert unchecked == 0
+
+
+NOT_JUDGED = pd.DataFrame(columns=["image_a", "image_b", "same"])
+
+
+def counted_pairs(*rows: tuple[str, str, float, int]) -> pd.DataFrame:
+    return pd.DataFrame(rows, columns=["image_a", "image_b", "score", "points"])
+
+
+def test_lined_up_details_decide_and_the_first_score_does_not() -> None:
+    # Both cases happened on real photos.
+    pairs = counted_pairs(("a", "b", 0.79, 0), ("c", "d", 0.40, 301))
+    assert decide(pairs, NOT_JUDGED, 58, 133).tolist() == [False, True]
+
+
+def test_unclear_pairs_need_a_person() -> None:
+    pairs = counted_pairs(("a", "b", 0.5, 57), ("c", "d", 0.5, 58), ("e", "f", 0.5, 132))
+    with pytest.raises(ValueError, match="2 unclear pairs are not judged"):
+        decide(pairs, NOT_JUDGED, 58, 133)
+    judged = pd.DataFrame(
+        [("c", "d", "yes"), ("e", "f", "no")], columns=["image_a", "image_b", "same"]
+    )
+    assert decide(pairs, judged, 58, 133).tolist() == [False, True, False]
+    judged["same"] = ["yes", "maybe"]
+    with pytest.raises(ValueError, match="yes or no"):
+        decide(pairs, judged, 58, 133)
 
 
 def test_finds_a_copy_across_patients_but_skips_one_patients_eyes(tmp_path: Path) -> None:
@@ -96,16 +161,16 @@ def test_maps_kept_on_disk_give_the_same_scores(
     assert [path.name for path in tmp_path.iterdir() if path.suffix != ".jpeg"] == ["prepared"]
 
 
-def pair_table(*rows: tuple[str, str, float]) -> pd.DataFrame:
-    return pd.DataFrame(rows, columns=["image_a", "image_b", "score"])
+def pair_table(*rows: tuple[str, str, int, bool]) -> pd.DataFrame:
+    return pd.DataFrame(rows, columns=["image_a", "image_b", "points", "same"])
 
 
 def test_a_chain_is_not_merged_unless_all_match() -> None:
-    chain = pair_table(("a", "b", 0.9), ("b", "c", 0.8))
-    assert merge_matching(chain, 0.4) == [["a", "b"]]
-    closed = pair_table(("a", "b", 0.9), ("b", "c", 0.8), ("a", "c", 0.5))
-    assert merge_matching(closed, 0.4) == [["a", "b", "c"]]
-    assert merge_matching(pair_table(("a", "b", 0.39)), 0.4) == []
+    chain = pair_table(("a", "b", 300, True), ("b", "c", 200, True))
+    assert merge_matching(chain) == [["a", "b"]]
+    closed = pair_table(("a", "b", 300, True), ("b", "c", 200, True), ("a", "c", 150, True))
+    assert merge_matching(closed) == [["a", "b", "c"]]
+    assert merge_matching(pair_table(("a", "b", 40, False))) == []
 
 
 def test_keeps_the_lowest_patient_by_number() -> None:

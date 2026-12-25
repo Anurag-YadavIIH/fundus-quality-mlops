@@ -44,10 +44,10 @@ def test_patients_are_linked_through_every_match() -> None:
         }
     )
     pairs = pd.DataFrame(
-        [("1_left", "2_left", 0.9), ("2_left", "3_left", 0.8), ("3_left", "4_left", 0.3)],
-        columns=["image_a", "image_b", "score"],
+        [("1_left", "2_left", True), ("2_left", "3_left", True), ("3_left", "4_left", False)],
+        columns=["image_a", "image_b", "same"],
     )
-    assert link_patients(photos, pairs, 0.4).tolist() == [1, 1, 1, 1, 4]
+    assert link_patients(photos, pairs).tolist() == [1, 1, 1, 1, 4]
 
 
 def test_unit_with_new_and_old_photos_is_mixed() -> None:

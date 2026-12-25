@@ -10,11 +10,11 @@ import pandas as pd
 
 from fundusq.build import build_sets
 from fundusq.config import Config, load_config
-from fundusq.duplicates import find_pairs
+from fundusq.duplicates import count_points, decide, find_pairs, is_unclear
 from fundusq.files import only_run, sha256, write_bytes, write_csv
 from fundusq.labels import fetch_labels, read_labels
 from fundusq.photos import prepared_folder, process_all
-from fundusq.review import pick_borderline, write_sheet
+from fundusq.review import write_page
 
 SET_COLUMNS = ["image_id", "set", "group", "width", "height", "sha256"]
 
@@ -32,20 +32,26 @@ def run_pairs(config: Config, work: Path) -> None:
     photos = photos[photos["status"] == "ok"].reset_index(drop=True)
     prepared = prepared_folder(work, config.image_size, config.jpeg_quality)
     pairs = find_pairs(photos, prepared, config.candidate_min)
+    pairs["points"] = count_points(pairs, prepared, config.check_min)
     write_csv(work / "pairs.csv", pairs)
     write_bytes(work / "pairs.source", _pairs_source(config, work).encode())
-    borderline = pick_borderline(pairs, config.duplicate_min, each_side=20)
-    write_csv(work / "review" / "borderline.csv", borderline)
-    write_sheet(borderline, prepared, work / "review" / "borderline.jpg")
-    matching = int((pairs["score"] >= config.duplicate_min).sum())
-    print(f"{len(pairs)} candidate pairs, {matching} at or above {config.duplicate_min}")
-    print(f"look at {work / 'review' / 'borderline.jpg'} before the next step")
+    unclear = pairs[is_unclear(pairs, config.unclear_from, config.same_from)]
+    write_csv(work / "review" / "unclear.csv", unclear)
+    write_page(unclear, prepared, work / "review" / "unclear.html")
+    matching = int((pairs["points"] >= config.same_from).sum())
+    print(f"{len(pairs)} candidate pairs, {matching} the same photo, {len(unclear)} unclear")
+    print(f"judge the pairs in {work / 'review' / 'unclear.html'} before the next step")
 
 
 def run_sets(config: Config, config_path: Path, work: Path, repo: Path) -> None:
     if (work / "pairs.source").read_text() != _pairs_source(config, work):
         raise ValueError("pairs.csv is out of date: run the pairs step again")
     pairs = pd.read_csv(work / "pairs.csv")
+    judged_path = repo / "data" / "ids" / "judged_pairs.csv"
+    judged = pd.DataFrame(columns=["image_a", "image_b", "same"])
+    if judged_path.exists():
+        judged = pd.read_csv(judged_path)
+    pairs["same"] = decide(pairs, judged, config.unclear_from, config.same_from)
     result = build_sets(_labels(config, work), _read_records(work), pairs, config)
     ids_path = repo / "data" / "ids" / "sets.csv"
     write_csv(ids_path, result.table[SET_COLUMNS])
@@ -65,7 +71,7 @@ def _pairs_source(config: Config, work: Path) -> str:
     """What pairs.csv was made from."""
     records = sha256((work / "photos.csv").read_bytes())
     prepared = prepared_folder(work, config.image_size, config.jpeg_quality).name
-    return f"{records} {prepared} {config.candidate_min}"
+    return f"{records} {prepared} {config.candidate_min} {config.check_min}"
 
 
 def _labels(config: Config, work: Path) -> pd.DataFrame:
