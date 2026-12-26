@@ -6,7 +6,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
-| 2. Two models | Not started | | |
+| 2. Two models | Plan proposed, nothing started | `docs/PHASE_2_PLAN.md` | Anurag reads the plan and says yes or asks for changes |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |
@@ -44,7 +44,7 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 ## Not verified
 
 - The size of the EyePACS test part. About 50 GB is a note in the audit repo.
-- Which PyTorch build to use on the GTX 1050. The brief says `2.3.1+cu121` worked. The audit repo's setup script pins `2.14.0` with `cu126`. To settle in phase 2.
+- Which PyTorch build works on the GTX 1050. The phase 2 plan proposes `2.14.1` with `cu126`, and `2.3.1+cu121` as the fallback. Neither has been tried in this project.
 - How many copies the search still misses. It is known only that all 42 copies found so far are found again.
 - The 4 patients whose left and right photos look like the same photo. A person has not looked.
 - The CI workflow. It has never run, because nothing is pushed.
