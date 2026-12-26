@@ -48,6 +48,16 @@ def field_mask(image: Image) -> NDArray[np.bool_] | None:
     return np.asarray(labels == largest)
 
 
+def away_from_edge(mask: NDArray[np.uint8], margin: int) -> NDArray[np.uint8]:
+    """The mask without its rim, because the field edge looks alike in every photo.
+
+    Outside the photo counts as black, so a field cut off by the frame loses its rim too.
+    """
+    kernel = np.ones((margin, margin), np.uint8)
+    inner = cv2.erode(mask, kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    return inner.astype(np.uint8)
+
+
 def _field_box(image: Image) -> tuple[int, int, int, int] | None:
     """Left, top, right, bottom of the field in original pixels."""
     height, width = image.shape[:2]

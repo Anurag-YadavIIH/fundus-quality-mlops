@@ -1,4 +1,4 @@
-"""Command line for phase 1: photos, then pairs, then sets."""
+"""Command line. Phase 1: photos, pairs, sets. Phase 2: simple, time, network."""
 
 from __future__ import annotations
 
@@ -86,6 +86,7 @@ def _read_records(work: Path) -> pd.DataFrame:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="fundusq", description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/phase1.toml"))
+    parser.add_argument("--phase2", type=Path, default=Path("configs/phase2.toml"))
     parser.add_argument("--work", type=Path, required=True, help="folder outside the repo")
     steps = parser.add_subparsers(dest="step", required=True)
     photos = steps.add_parser("photos", help="record sizes and hashes, save prepared copies")
@@ -93,6 +94,9 @@ def main(argv: list[str] | None = None) -> None:
     photos.add_argument("--workers", type=int, default=4)
     steps.add_parser("pairs", help="find photos filed under two patient IDs")
     steps.add_parser("sets", help="make the sets and the count report")
+    steps.add_parser("simple", help="choose and fit the simple model")
+    steps.add_parser("time", help="time a few training steps of the network")
+    steps.add_parser("network", help="train the network with every setting")
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -101,5 +105,13 @@ def main(argv: list[str] | None = None) -> None:
             run_photos(config, args.originals, args.work, args.workers)
         elif args.step == "pairs":
             run_pairs(config, args.work)
-        else:
+        elif args.step == "sets":
             run_sets(config, args.config, args.work, Path.cwd())
+        else:
+            # Loaded here, because PyTorch and MLflow are slow to load and phase 1 needs neither.
+            from fundusq import phase2
+
+            project = phase2.open_project(config, args.phase2, args.work, Path.cwd())
+            {"simple": phase2.run_simple, "time": phase2.run_time, "network": phase2.run_network}[
+                args.step
+            ](project)

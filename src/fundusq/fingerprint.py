@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from fundusq.prepare import Image, field_mask
+from fundusq.prepare import Image, away_from_edge, field_mask
 
 Floats = NDArray[np.float32]
 Looks = NDArray[np.uint8]
@@ -44,16 +44,6 @@ def screen_map(image: Image) -> Floats:
     return small / length if length > 0 else small
 
 
-def _away_from_edge(mask: NDArray[np.uint8], margin: int) -> NDArray[np.uint8]:
-    """The mask without its rim, because the field edge looks alike in every photo.
-
-    Outside the photo counts as black, so a field cut off by the frame loses its rim too.
-    """
-    kernel = np.ones((margin, margin), np.uint8)
-    inner = cv2.erode(mask, kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)
-    return inner.astype(np.uint8)
-
-
 def _structure(image: Image) -> Floats:
     """Local contrast of the green channel. Zero outside the retina."""
     side = STRUCTURE_SIDE
@@ -63,7 +53,7 @@ def _structure(image: Image) -> Floats:
     small = cv2.resize(image[:, :, 1], (side, side), interpolation=cv2.INTER_AREA)
     green = small.astype(np.float32)
     inside = cv2.resize(mask.astype(np.uint8), (side, side), interpolation=cv2.INTER_NEAREST)
-    core = _away_from_edge(inside.astype(np.uint8), STRUCTURE_MARGIN)
+    core = away_from_edge(inside.astype(np.uint8), STRUCTURE_MARGIN)
     weight = inside.astype(np.float32)
     sigma = side / 24
 
@@ -83,7 +73,7 @@ def details(image: Image) -> Details | None:
     mask = field_mask(image)
     if mask is None:
         return None
-    core = _away_from_edge(mask.astype(np.uint8), EDGE_MARGIN)
+    core = away_from_edge(mask.astype(np.uint8), EDGE_MARGIN)
     green = cv2.createCLAHE(3.0, (8, 8)).apply(image[:, :, 1])
     spots, looks = cv2.SIFT.create(MAX_DETAILS, contrastThreshold=0.02).detectAndCompute(
         green, core

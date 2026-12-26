@@ -34,6 +34,16 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-26 | Add the linked patient unit to `sets.csv`. | Work it out again from the pairs file. | The pairs file is not in the repo and takes about half an hour to make. |
 | 2026-12-26 | MLflow on the laptop only, with its usage data switched off. | A server; plain files. | One person uses it. SQLite is its default store. |
 
+## Made while building phase 2
+
+Choices inside the approved plan, made before any real photo was used for training.
+
+| Date (UTC) | Decision | Options considered | Reason |
+|---|---|---|---|
+| 2026-12-26 | Make training batches with threads. | PyTorch's own loader. | On Windows its workers are extra processes, and the laptop has little free memory. |
+| 2026-12-26 | A photo's changes depend only on the seed, the epoch and its place. | One random stream. | A stopped run continues exactly as if it never stopped. |
+| 2026-12-26 | Boosted trees do not stop early. | Early stopping, the usual choice. | It would hold out random photos and split patients. |
+
 ## Made while building phase 1
 
 Choices inside the approved plan. Anurag can still change them, because no real photo has been processed.

@@ -1,0 +1,25 @@
+"""Load photos of the sets that phase 2 may use. Every other set stays closed."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+FITTING = "old_train"
+CHOOSING = "old_validation"
+OPEN = {FITTING, CHOOSING}
+
+
+def load_open(sets_file: Path, labels: pd.DataFrame, name: str) -> pd.DataFrame:
+    """Return image_id, unit and grade for one set, in a fixed order."""
+    if name not in OPEN:
+        raise PermissionError(f"{name} is closed in this step. Open sets: {sorted(OPEN)}")
+    sets = pd.read_csv(sets_file)
+    chosen = sets[sets["set"] == name]
+    if chosen.empty:
+        raise ValueError(f"no photos in {name}")
+    joined = chosen.merge(labels[["image_id", "grade"]], on="image_id", validate="one_to_one")
+    if len(joined) != len(chosen):
+        raise ValueError(f"some photos of {name} have no grade")
+    return joined[["image_id", "unit", "grade"]].sort_values("image_id", ignore_index=True)

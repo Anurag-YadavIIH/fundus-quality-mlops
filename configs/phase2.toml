@@ -1,0 +1,29 @@
+# Every setting that shapes the phase 2 models. Fixed before any training.
+seed = 20261226
+
+[scores]
+bootstrap_samples = 2000
+# The cut-off for Reject must reach this on old_validation. The floor on the gate is 0.85.
+reject_target = 0.90
+
+[simple]
+folds = 5
+class_weights = ["none", "balanced"]
+# How strongly large weights are held back.
+logistic_penalties = [0.1, 1.0, 10.0, 100.0]
+tree_leaves = [7, 15]
+tree_rates = [0.03, 0.1]
+tree_rounds = 200
+
+[network]
+start_from = "imagenet"
+sizes = [224, 384]
+rates = [1e-4, 3e-4]
+# The first seed picks the setting and is the candidate. The others only show the spread.
+seeds = [1, 2, 3]
+batch = 16
+epochs = 15
+# Stop after this many epochs with no better macro F1 on old_validation.
+patience = 5
+weight_decay = 1e-4
+turn_degrees = 15

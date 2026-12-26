@@ -17,7 +17,8 @@ Keep the environment, cache and work folder on D (PowerShell):
 ```powershell
 $env:UV_CACHE_DIR = "D:\uv\cache"
 $env:UV_PYTHON_INSTALL_DIR = "D:\uv\python"
-uv sync
+$env:UV_NO_SYNC = "1"
+uv sync --extra gpu
 uv run fundusq --work D:\fundusq_work photos --originals D:\retinaprep_data\eyepacs\train
 uv run fundusq --work D:\fundusq_work pairs
 ```
@@ -29,6 +30,16 @@ uv run fundusq --work D:\fundusq_work sets
 ```
 
 This writes `data/ids/sets.csv` and `reports/phase1_counts.json`. The photos step can be stopped and started again. The pairs step starts over if stopped, and needs about 2 GB of free space in the work folder while it runs.
+
+## Run phase 2
+
+```powershell
+uv run fundusq --work D:\fundusq_work simple
+uv run fundusq --work D:\fundusq_work time
+uv run fundusq --work D:\fundusq_work network
+```
+
+`simple` chooses the simple model. `time` estimates how long the network needs on this computer. `network` trains it, and can be stopped and started again. Runs that count need committed code. They are recorded in `D:\fundusq_work\mlflow.db`. On a computer without a suitable GPU, use `uv sync --extra cpu`.
 
 ## Checks
 
