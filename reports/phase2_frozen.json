@@ -1,0 +1,129 @@
+{
+  "commit": "f469f68edd5d76486d24a5a3ac565cbce047333b",
+  "sets_sha256": "b4bc3b3aed9ac5712de269f1fc68bc66cc4c20833d2a94aaabc4b2df4eadf93c",
+  "labels_sha256": "34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480",
+  "settings_sha256": "d5cd8d52ae83d1d4cdf4a0acdc61e3de8849347118cb76a1f852a7ebcc9117fc",
+  "prepared": "prepared_v1_512px_q95",
+  "models": {
+    "simple": {
+      "kind": "HistGradientBoostingClassifier",
+      "file": "models/simple.joblib",
+      "sha256": "8da3c11ccf8ff01e9f909d73ce485f37c36765a9cd38ea354bf8d57cbb0d38ab",
+      "reject_cutoff": 0.30110122927659544,
+      "old_validation": {
+        "macro_f1": {
+          "value": 0.805131611089545,
+          "interval": [
+            0.7705221490772817,
+            0.8350331891069748
+          ]
+        },
+        "reject_sensitivity": {
+          "value": 0.9025974025974026,
+          "interval": [
+            0.8503316326530612,
+            0.9527040327729305
+          ]
+        },
+        "accuracy": {
+          "value": 0.88259526261586,
+          "interval": [
+            0.8595556151360284,
+            0.9028364642648076
+          ]
+        },
+        "brier": {
+          "value": 0.17122906026486662,
+          "interval": [
+            0.14412114469638748,
+            0.199180398556861
+          ]
+        },
+        "calibration_error": {
+          "value": 0.020571322848847134,
+          "interval": [
+            0.01421471729834416,
+            0.04394566410162006
+          ]
+        },
+        "true_grade_then_answer": {
+          "Good": {
+            "Good": 625,
+            "Usable": 34,
+            "Reject": 3
+          },
+          "Usable": {
+            "Good": 21,
+            "Usable": 93,
+            "Reject": 41
+          },
+          "Reject": {
+            "Good": 6,
+            "Usable": 9,
+            "Reject": 139
+          }
+        }
+      }
+    },
+    "network": {
+      "kind": "resnet18_384px_rate0.0003_seed1",
+      "file": "models/resnet18_384px_rate0.0003_seed1_304357f1c1ab/best.pt",
+      "sha256": "964941fc1e587e84249a38514d45434d8fec848df7365cca41da39a396ed100e",
+      "reject_cutoff": 0.3470682481140057,
+      "old_validation": {
+        "macro_f1": {
+          "value": 0.8824000696785955,
+          "interval": [
+            0.855313655946438,
+            0.9087883972141828
+          ]
+        },
+        "reject_sensitivity": {
+          "value": 0.9090909090909091,
+          "interval": [
+            0.8609271523178808,
+            0.951223746612466
+          ]
+        },
+        "accuracy": {
+          "value": 0.9268795056642637,
+          "interval": [
+            0.9085298265946513,
+            0.9439932777792742
+          ]
+        },
+        "brier": {
+          "value": 0.10644662821950839,
+          "interval": [
+            0.0827051878320569,
+            0.13023713878072157
+          ]
+        },
+        "calibration_error": {
+          "value": 0.030183849634657714,
+          "interval": [
+            0.01843332749297143,
+            0.04671080142052935
+          ]
+        },
+        "true_grade_then_answer": {
+          "Good": {
+            "Good": 642,
+            "Usable": 20,
+            "Reject": 0
+          },
+          "Usable": {
+            "Good": 23,
+            "Usable": 118,
+            "Reject": 14
+          },
+          "Reject": {
+            "Good": 1,
+            "Usable": 13,
+            "Reject": 140
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,12 +1,12 @@
 # Status
 
-Updated at the end of every session. Last update: 2026-12-26.
+Updated at the end of every session. Last update: 2026-12-27.
 
 | Phase | State | Evidence | Next step |
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
-| 2. Two models | In progress. Simple model chosen, network not trained | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, runs in `D:/fundusq_work/mlflow.db` | The 6 network runs, overnight. Anurag agreed on 2026-12-26 |
+| 2. Two models | In progress. Both models trained and frozen, `old_gate` still closed | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, runs in `D:/fundusq_work/mlflow.db` | Open `old_gate` once, after Anurag's yes |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |
@@ -24,7 +24,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 - The `simplify` pass removed repeated code and made the detail count faster. A full pairs run with the new code gave the same `pairs.csv`, byte for byte, and the sets did not change.
 - The sets step ran twice and gave the same files. A separate script found no patient and no known copy in two sets.
 
-## Done in phase 2 so far, 2026-12-26
+## Done in phase 2 so far, 2026-12-26 to 2026-12-27
 
 - The rules for phase 2 were added to `docs/PROTOCOL.md` before any training.
 - `torch` 2.14.1 with CUDA 12.6 works on the GTX 1050. Its answers match the CPU's on random data.
@@ -32,6 +32,20 @@ Updated at the end of every session. Last update: 2026-12-26.
 - 16 settings of the simple model were tried on 5 patient-grouped folds of `old_train`. Boosted trees won with a mean macro F1 of 0.790. The best logistic regression had 0.767, which is more than one standard error (0.005) lower.
 - The chosen trees scored macro F1 0.819 and Reject sensitivity 0.818 on `old_validation`, before any Reject cut-off is set. This is not the final score. `old_gate` is still closed.
 - Network training was timed: about 2 minutes an epoch at 224 px and at 384 px, with at most 1.3 GB of GPU memory. All 6 runs need about 3 hours at most.
+- The 6 network runs finished in one try, from 23:00 to 01:28. The best epoch of each run on `old_validation`:
+
+| Photo size | Learning rate | Seed | Best epoch | Macro F1 | Reject sensitivity, no cut-off |
+|---|---|---|---|---|---|
+| 224 px | 0.0001 | 1 | 2 | 0.872 | 0.831 |
+| 224 px | 0.0003 | 1 | 7 | 0.869 | 0.792 |
+| 384 px | 0.0001 | 1 | 5 | 0.875 | 0.870 |
+| 384 px | 0.0003 | 1 | 13 | 0.882 | 0.870 |
+| 384 px | 0.0003 | 2 | 10 | 0.879 | 0.903 |
+| 384 px | 0.0003 | 3 | 4 | 0.863 | 0.825 |
+
+- The four settings are within 0.013 of each other. The three seeds of the chosen setting differ by 0.019, so the choice of setting is not a finding.
+- Both models are frozen in `reports/phase2_frozen.json`. With the Reject cut-offs set on `old_validation`, the trees score macro F1 0.805 and Reject sensitivity 0.903. The network scores 0.882 and 0.909. Always answering Good would be right for 68.2% of these photos.
+- These scores are too hopeful, more so for the network. Its setting, its epoch and its cut-off were all chosen on `old_validation`. For the trees only the cut-off was.
 
 ## Checked in the setup session
 
@@ -62,4 +76,4 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 ## Next
 
 - Optional: retry the 3 phase 1 interview questions. They were asked on 2026-12-26 and closed with model answers.
-- Phase 2 stops for Anurag's yes twice: before the full training runs, and before `old_gate` is opened.
+- Phase 2 stops for Anurag's yes once more, before `old_gate` is opened.
