@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import pandas as pd
@@ -12,7 +11,7 @@ from fundusq import duplicates
 from fundusq.build import build_sets
 from fundusq.config import Config, load_config
 from fundusq.duplicates import decide, find_pairs, is_unclear
-from fundusq.files import only_run, sha256, write_bytes, write_csv
+from fundusq.files import only_run, sha256, sha256_text, write_bytes, write_csv, write_report
 from fundusq.labels import fetch_labels, read_labels
 from fundusq.photos import prepared_folder, process_all
 from fundusq.review import write_page
@@ -55,16 +54,13 @@ def run_sets(config: Config, config_path: Path, work: Path, repo: Path) -> None:
     result = build_sets(_labels(config, work), _read_records(work), pairs, config)
     ids_path = repo / "data" / "ids" / "sets.csv"
     write_csv(ids_path, result.table[SET_COLUMNS])
-    settings = config_path.read_text(encoding="utf-8").encode("utf-8")
     report = {
         "labels_sha256": config.labels.sha256,
-        "config_sha256": sha256(settings),
+        "config_sha256": sha256_text(config_path),
         "sets_sha256": sha256(ids_path.read_bytes()),
         **result.report,
     }
-    text = json.dumps(report, indent=2) + "\n"
-    write_bytes(repo / "reports" / "phase1_counts.json", text.encode("utf-8"))
-    print(text)
+    write_report(repo / "reports" / "phase1_counts.json", report)
 
 
 def _pairs_source(config: Config, work: Path) -> str:

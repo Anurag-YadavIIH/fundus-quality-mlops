@@ -11,7 +11,9 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-GRADES = ["Good", "Usable", "Reject"]
+from fundusq.labels import GRADES as GRADE_NAMES
+
+GRADES = list(GRADE_NAMES.values())
 REJECT = GRADES.index("Reject")
 BINS = 10
 Numbers = NDArray[np.float64]

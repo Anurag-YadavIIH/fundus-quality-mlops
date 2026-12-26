@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
@@ -10,9 +9,6 @@ from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
-
-# MLflow sends usage data unless this is set before it is loaded.
-os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"
 
 import mlflow
 

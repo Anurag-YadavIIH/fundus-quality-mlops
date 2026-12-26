@@ -1,7 +1,6 @@
 """The phase 2 steps on drawn photos, on the CPU."""
 
 import json
-import subprocess
 from pathlib import Path
 
 import mlflow
@@ -9,11 +8,11 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
-from conftest import draw_retina, jpeg
+from conftest import draw_retina, git, save_photo
 
 from fundusq import cli, phase2
 from fundusq.files import sha256
-from fundusq.photos import process_photo
+from fundusq.photos import prepared_folder
 from fundusq.tracking import EXPERIMENT
 
 CONFIG = Path(__file__).parents[1] / "configs/phase1.toml"
@@ -43,9 +42,8 @@ turn_degrees = 15
 
 
 def commit(repo: Path) -> None:
-    who = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
-    for command in (["add", "."], [*who, "commit", "-q", "-m", "all"]):
-        subprocess.run(["git", *command], cwd=repo, check=True, capture_output=True)
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "all")
 
 
 @pytest.fixture
@@ -57,8 +55,7 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     grades = np.arange(36) % 3
     for name, grade in zip(ids, grades, strict=True):
         image = draw_retina(int(name.split("_")[0]), 300, 300, (1.4, 0.7, 0.25)[grade])
-        (tmp_path / f"{name}.jpeg").write_bytes(jpeg(image))
-        process_photo(name, tmp_path, work / "prepared_v1_512px_q95", 512, 95)
+        save_photo(name, image, tmp_path, prepared_folder(work, 512, 95))
     labels = pd.DataFrame({"image": [f"{name}.jpeg" for name in ids], "quality": grades})
     labels.to_csv(work / "labels/labels.csv")
     sets = ["old_train"] * 24 + ["old_validation"] * 9 + ["old_gate"] * 3
@@ -75,7 +72,7 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         text = text.replace(before, after)
     (repo / "phase1.toml").write_text(text, encoding="utf-8")
     (repo / "phase2.toml").write_text(SETTINGS, encoding="utf-8")
-    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    git(repo, "init", "-q")
     commit(repo)
     monkeypatch.chdir(repo)
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)

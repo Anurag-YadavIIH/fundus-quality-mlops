@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import draw_retina, jpeg
+from conftest import draw_retina, jpeg, save_photo
 
 from fundusq import duplicates
 from fundusq.duplicates import (
@@ -17,7 +17,6 @@ from fundusq.duplicates import (
     read_prepared,
 )
 from fundusq.fingerprint import clear_partners, details, lined_up, screen_map
-from fundusq.photos import process_photo
 from fundusq.prepare import Image, prepare
 
 
@@ -97,8 +96,7 @@ def test_unclear_pairs_need_a_person() -> None:
 
 def save_photos(folder: Path, content: dict[str, Image]) -> pd.DataFrame:
     for name, image in content.items():
-        (folder / f"{name}.jpeg").write_bytes(jpeg(image))
-        process_photo(name, folder, folder / "prepared", 512, 95)
+        save_photo(name, image, folder, folder / "prepared")
     patients = [int(name.split("_")[0]) for name in content]
     return pd.DataFrame({"image_id": list(content), "patient_id": patients})
 

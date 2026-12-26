@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import time
 from collections.abc import Iterator
@@ -16,7 +17,7 @@ import torch
 
 from fundusq.config import Config
 from fundusq.features import measure_all
-from fundusq.files import sha256, write_bytes, write_csv
+from fundusq.files import sha256, sha256_text, write_bytes, write_csv
 from fundusq.labels import read_labels
 from fundusq.network import (
     Photos,
@@ -58,6 +59,10 @@ class Project:
     def weights_folder(self) -> Path | None:
         return self.work / "weights" if self.settings.network.start_from == "imagenet" else None
 
+    def source(self) -> Source:
+        """Refuses uncommitted changes. Call this first in every run that counts."""
+        return Source(clean_commit(self.repo), self.hashes)
+
 
 def to_photos(table: pd.DataFrame) -> Photos:
     grades = codes(table["grade"].tolist())
@@ -81,7 +86,7 @@ def open_project(config: Config, settings_path: Path, work: Path, repo: Path) ->
         hashes={
             "sets_sha256": sha256(sets_file.read_bytes()),
             "labels_sha256": config.labels.sha256,
-            "settings_sha256": sha256(settings_path.read_text(encoding="utf-8").encode()),
+            "settings_sha256": sha256_text(settings_path),
             "prepared": prepared.name,
         },
     )
@@ -89,7 +94,7 @@ def open_project(config: Config, settings_path: Path, work: Path, repo: Path) ->
 
 def run_simple(project: Project) -> None:
     """Try every setting on patient-grouped folds, then fit the winner on all of old_train."""
-    source = Source(clean_commit(project.repo), project.hashes)
+    source = project.source()
     settings, fitting, choosing = project.settings, project.fitting, project.choosing
     features = measure_all(fitting.ids, project.prepared)
     folds = make_folds(fitting.truth, fitting.units, settings.simple.folds, settings.seed)
@@ -105,8 +110,9 @@ def run_simple(project: Project) -> None:
     winner = pick(tried)
     model = winner.candidate.build(settings.seed).fit(features, fitting.truth)
     path = project.work / SIMPLE_MODEL
-    path.parent.mkdir(exist_ok=True)
-    joblib.dump(model, path)
+    buffer = io.BytesIO()
+    joblib.dump(model, buffer)
+    write_bytes(path, buffer.getvalue())
     seen = measure_all(choosing.ids, project.prepared)
     given = Answers(choosing.truth, choosing.units, probabilities(model, seen))
     scores = {f"validation_{name}": value for name, value in score(given).items()}
@@ -120,7 +126,7 @@ def run_simple(project: Project) -> None:
 
 def run_network(project: Project) -> None:
     """Train every setting with the first seed, then the best setting with the other seeds."""
-    source = Source(clean_commit(project.repo), project.hashes)
+    source = project.source()
     settings = project.settings.network
     first, *others = settings.seeds
     done: dict[Plan, Trained] = {}
@@ -154,9 +160,10 @@ def _train_and_record(project: Project, plan: Plan, source: Source) -> Trained:
         extra = {"device": place.type, "start_from": project.settings.network.start_from}
         with recorded(project.work, plan.name, source, {**asdict(plan), **extra}):
             for epoch, scores in enumerate(trained.history, 1):
-                named = {f"validation_{name}": value for name, value in scores.items()}
-                named["loss"] = named.pop("validation_loss")
-                named["seconds"] = named.pop("validation_seconds")
+                named = {
+                    name if name in ("loss", "seconds") else f"validation_{name}": value
+                    for name, value in scores.items()
+                }
                 mlflow.log_metrics(named, step=epoch)
             best = {f"best_{name}": value for name, value in trained.best.items()}
             mlflow.log_metrics({"best_epoch": trained.best_epoch + 1, **best})

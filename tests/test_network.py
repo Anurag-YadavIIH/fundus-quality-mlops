@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
-from conftest import draw_retina, jpeg
+from conftest import draw_retina, save_photo
 
 from fundusq.network import (
     Photos,
@@ -17,7 +17,6 @@ from fundusq.network import (
     predict,
     train,
 )
-from fundusq.photos import process_photo
 
 CPU = torch.device("cpu")
 
@@ -36,8 +35,7 @@ def saved(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Photos]:
     truth = np.arange(12) % 3
     for name, grade, seed in zip(ids, truth, range(12), strict=True):
         image = draw_retina(seed, 300, 300, brightness=(1.4, 0.7, 0.25)[grade])
-        (folder / f"{name}.jpeg").write_bytes(jpeg(image))
-        process_photo(name, folder, folder / "prepared", 512, 95)
+        save_photo(name, image, folder, folder / "prepared")
     return folder / "prepared", Photos(ids, truth, np.arange(12))
 
 

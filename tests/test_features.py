@@ -2,10 +2,9 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from conftest import draw_retina, jpeg
+from conftest import draw_retina, save_photo
 
 from fundusq.features import measure, measure_all
-from fundusq.photos import process_photo
 from fundusq.prepare import Image, prepare
 
 
@@ -54,8 +53,7 @@ def test_a_black_photo_gives_numbers() -> None:
 
 def test_rows_keep_the_order_asked_for(tmp_path: Path) -> None:
     for name, level in (("1_left", 0.4), ("2_left", 1.0)):
-        (tmp_path / f"{name}.jpeg").write_bytes(jpeg(draw_retina(1, brightness=level)))
-        process_photo(name, tmp_path, tmp_path / "prepared", 512, 95)
+        save_photo(name, draw_retina(1, brightness=level), tmp_path, tmp_path / "prepared")
     table = measure_all(["2_left", "1_left"], tmp_path / "prepared")
     assert table.index.tolist() == ["2_left", "1_left"]
     assert table["brightness"].is_monotonic_decreasing

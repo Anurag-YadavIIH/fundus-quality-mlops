@@ -1,17 +1,13 @@
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import mlflow
 import pytest
+from conftest import git
 
 from fundusq.tracking import EXPERIMENT, Source, clean_commit, recorded
-
-
-def git(folder: Path, *args: str) -> str:
-    who = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
-    done = subprocess.run(["git", *who, *args], cwd=folder, capture_output=True, check=True)
-    return done.stdout.decode().strip()
 
 
 def test_uncommitted_changes_are_refused(tmp_path: Path) -> None:
@@ -50,5 +46,12 @@ def test_a_run_holds_its_source_and_stays_in_the_work_folder(
     assert list(repo.iterdir()) == []
 
 
-def test_usage_data_is_off() -> None:
-    assert os.environ["MLFLOW_DISABLE_TELEMETRY"] == "true"
+def test_usage_data_is_off_before_mlflow_can_load() -> None:
+    """In a new process, because this one has loaded MLflow already."""
+    code = "import os, sys, fundusq; print(os.environ.get('MLFLOW_DISABLE_TELEMETRY'))"
+    code += "; print('mlflow' in sys.modules)"
+    clean = {name: value for name, value in os.environ.items() if not name.startswith("MLFLOW")}
+    done = subprocess.run(
+        [sys.executable, "-c", code], env=clean, capture_output=True, text=True, check=True
+    )
+    assert done.stdout.split() == ["true", "False"]

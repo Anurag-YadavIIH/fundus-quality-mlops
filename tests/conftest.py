@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import subprocess
+from pathlib import Path
+
 import cv2
 import numpy as np
 
+from fundusq.photos import process_photo
 from fundusq.prepare import Image
 
 
@@ -31,3 +35,15 @@ def jpeg(image: Image, quality: int = 92) -> bytes:
     done, data = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, quality])
     assert done
     return data.tobytes()
+
+
+def save_photo(name: str, image: Image, originals: Path, prepared: Path) -> None:
+    """Save a drawn photo as an original, and make its prepared copy."""
+    (originals / f"{name}.jpeg").write_bytes(jpeg(image))
+    process_photo(name, originals, prepared, 512, 95)
+
+
+def git(folder: Path, *args: str) -> str:
+    who = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+    done = subprocess.run(["git", *who, *args], cwd=folder, capture_output=True, check=True)
+    return done.stdout.decode().strip()

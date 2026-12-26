@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -19,6 +20,11 @@ else:
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def sha256_text(path: Path) -> str:
+    """Hash of a text file, the same with Windows and Linux line endings."""
+    return sha256(path.read_text(encoding="utf-8").encode("utf-8"))
 
 
 def write_bytes(path: Path, data: bytes) -> None:
@@ -51,6 +57,13 @@ def only_run(folder: Path) -> Iterator[None]:
             if sys.platform == "win32":
                 handle.seek(0)
                 msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def write_report(path: Path, content: Mapping[str, object]) -> None:
+    """Write a JSON report for the repo, and show it."""
+    text = json.dumps(content, indent=2) + "\n"
+    write_bytes(path, text.encode("utf-8"))
+    print(text)
 
 
 def write_csv(path: Path, table: pd.DataFrame) -> None:

@@ -6,7 +6,7 @@ Updated at the end of every session. Last update: 2026-12-27.
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
-| 2. Two models | In progress. `old_gate` scored once, the network ships. End of phase review left | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, `reports/phase2_results.json`, runs in `D:/fundusq_work/mlflow.db` | Code cleanup, phase review and 3 interview questions |
+| 2. Two models | In progress. `old_gate` scored once, the network ships. End of phase review left | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, `reports/phase2_results.json`, runs in `D:/fundusq_work/mlflow.db` | Phase review and 3 interview questions |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |
@@ -72,6 +72,11 @@ Anurag said yes, and `old_gate` was scored once with the frozen models: 1,456 ph
 - The first CI run passed on Linux and Windows: format, lint, type check and tests.
 - Before the push, the files and the full history were searched for photos, grades, model files, secrets and personal paths. None was found.
 - A read of the phase 2 code after the gate found no bug that changes a result.
+
+### Code cleanup, 2026-12-27
+
+- The `simplify` pass removed repeated code. The settings hashes and both frozen model files are unchanged, and all tests pass on Windows. `network.py` was not touched.
+- It found one mistake. The switch that turns off MLflow's usage data was set after MLflow had loaded, not before. From reading MLflow's code, nothing was sent, because every event checks the switch again. This was not checked by watching the network. The switch is now set first, with a test that failed before the fix.
 
 ### Commit IDs in the run records
 
