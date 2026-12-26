@@ -66,6 +66,13 @@ Anurag said yes, and `old_gate` was scored once with the frozen models: 1,456 ph
 - The gate scores did not fall below the validation scores for macro F1. Reject sensitivity fell from 0.909 to 0.882 for the network and from 0.903 to 0.890 for the trees.
 - This is about the old resolution groups only. Nothing is known yet about the new group.
 
+### On GitHub, 2026-12-27
+
+- The repository is private: https://github.com/Anurag-YadavIIH/fundus-quality-mlops
+- The first CI run passed on Linux and Windows: format, lint, type check and tests.
+- Before the push, the files and the full history were searched for photos, grades, model files, secrets and personal paths. None was found.
+- A read of the phase 2 code after the gate found no bug that changes a result.
+
 ### Commit IDs in the run records
 
 Before the first push, on 2026-12-27, the AI attribution lines were removed from 7 early commit messages, and the author of those 7 was changed from Claude to Anurag, at Anurag's request. This gave every commit a new ID. The files and dates in each commit are the same. The run log and the two phase 2 reports keep the ID from the time of the run:
@@ -98,8 +105,6 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 - The size of the EyePACS test part. About 50 GB is a note in the audit repo.
 - How many copies the search still misses. It is known only that all 42 copies found so far are found again.
 - The 4 patients whose left and right photos look like the same photo. A person has not looked.
-- The CI workflow. It has never run, because nothing is pushed.
-- The newest code on Linux. The tests passed on Linux in the setup session, before the duplicate check changed.
 - A full run on another computer. The last full pairs run took 32 minutes on this laptop.
 
 ## Next
