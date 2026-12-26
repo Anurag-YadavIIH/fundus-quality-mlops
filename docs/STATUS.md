@@ -5,7 +5,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 | Phase | State | Evidence | Next step |
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
-| 1. Data and protocol | Real run done. Phase review in progress | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | Phase review and 3 interview questions |
+| 1. Data and protocol | Real run and phase review done. One cleanup step left | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | `simplify` pass over the phase 1 code |
 | 2. Two models | Not started | | |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
@@ -52,7 +52,7 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 
 ## To finish phase 1
 
-1. Phase review.
-2. 3 interview questions, one at a time.
+1. Run the `simplify` skill, as `CLAUDE.md` asks at the end of each phase. The `code-review` skill has been run.
+2. Optional: retry the 3 interview questions. They were asked on 2026-12-26 and closed with model answers.
 
 Phase 2 starts only after Anurag says yes to its plan.
