@@ -66,6 +66,16 @@ Anurag said yes, and `old_gate` was scored once with the frozen models: 1,456 ph
 - The gate scores did not fall below the validation scores for macro F1. Reject sensitivity fell from 0.909 to 0.882 for the network and from 0.903 to 0.890 for the trees.
 - This is about the old resolution groups only. Nothing is known yet about the new group.
 
+### Commit IDs in the run records
+
+Before the first push, on 2026-12-27, the AI attribution lines were removed from 7 early commit messages, and the author of those 7 was changed from Claude to Anurag, at Anurag's request. This gave every commit a new ID. The files and dates in each commit are the same. The run log and the two phase 2 reports keep the ID from the time of the run:
+
+| ID in the records | ID in this repository | Used by |
+|---|---|---|
+| `84cf5da` | `b44d22b` | Simple model runs |
+| `f469f68` | `aea7507` | Network runs and the freeze |
+| `0716b36` | `031750f` | The gate |
+
 ## Checked in the setup session
 
 These came from throwaway scripts that are not in this repo. Phase 1 will reproduce them with committed, tested code.
