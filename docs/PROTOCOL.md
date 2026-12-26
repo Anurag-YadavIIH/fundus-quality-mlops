@@ -86,6 +86,19 @@ Not covered: the same eye photographed twice, a copy turned by several degrees, 
 
 ## Changes
 
+### 2026-12-26: rules for phase 2
+
+Approved by Anurag on 2026-12-26, as part of `docs/PHASE_2_PLAN.md`, before any model was trained. They fill gaps. No earlier rule changed.
+
+- **Reject cut-off.** A photo is called Reject when its Reject probability is at or above the cut-off. Otherwise it gets the larger of Good and Usable. Of all cut-offs with Reject sensitivity of at least 0.90 on `old_validation`, the one with the best macro F1 is used. Both models follow this rule.
+- **Order of the rules.** The safety floor comes first, then the comparison. If only one model passes the floor, that one ships. If neither does, neither ships.
+- **Brier score.** The sum of squared errors over the three grades, averaged over photos.
+- **Calibration** is measured and not corrected.
+- **Baseline.** The scores for always answering Good are reported too.
+- **Seeds.** The chosen network setting is trained with 3 seeds. The first seed is the candidate, whatever the others score.
+- **Simple model.** The best mean macro F1 over 5 patient-grouped folds of `old_train` wins. If logistic regression and boosted trees are within one standard error, logistic regression wins.
+- **Closed sets.** Phase 2 uses `old_train`, `old_validation` and `old_gate` only. The gate is scored once for each frozen model, after Anurag's yes.
+
 ### 2026-12-26: a bug fix in the detail count
 
 Made after seeing the second run of the search, before any set was created and before any training. The limits of 57 and 133 did not change.

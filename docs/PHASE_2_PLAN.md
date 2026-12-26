@@ -1,6 +1,6 @@
 # Phase 2 plan: two models
 
-State: **proposed** on 2026-12-26. Waiting for Anurag's yes. No phase 2 code has been written, nothing has been installed and no model has been trained.
+State: **approved** by Anurag on 2026-12-26, before any phase 2 code was written and before any model was trained. Kept as it was approved. The rules now live in `docs/PROTOCOL.md`.
 
 ## The question
 

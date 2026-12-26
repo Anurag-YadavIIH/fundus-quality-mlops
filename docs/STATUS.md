@@ -6,7 +6,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
-| 2. Two models | Plan proposed, nothing started | `docs/PHASE_2_PLAN.md` | Anurag reads the plan and says yes or asks for changes |
+| 2. Two models | In progress | `docs/PHASE_2_PLAN.md` | Build the code, then time a few training steps |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |
@@ -54,4 +54,4 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 ## Next
 
 - Optional: retry the 3 phase 1 interview questions. They were asked on 2026-12-26 and closed with model answers.
-- Phase 2 starts only after Anurag says yes to its plan.
+- Phase 2 stops for Anurag's yes twice: before the full training runs, and before `old_gate` is opened.

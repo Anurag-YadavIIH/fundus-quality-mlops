@@ -23,6 +23,17 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-23 | The rule numbers in `docs/PROTOCOL.md`. | Set them after seeing results. | Approved before any training. |
 | 2026-12-23 | Protocol details added after the plan: Brier score and expected calibration error, 2,000 bootstrap samples, `old_validation` as the drift reference, no KS on the predicted grade, duplicate cut-off of 0.40. | Leave them open until phase 2 or 5. | Approved separately, before any training or real photo. |
 
+## Agreed with the phase 2 plan
+
+| Date (UTC) | Decision | Options considered | Reason |
+|---|---|---|---|
+| 2026-12-26 | Aim for 0.90 Reject sensitivity on validation, to pass the 0.85 floor on the gate. | Aim for exactly 0.85; take the most likely grade. | Chance alone moves the gate score by about 3 points. |
+| 2026-12-26 | One network, ResNet-18 with ImageNet weights. | Several networks; training from zero. | It should fit in 4 GB, and the network is not the point of the project. |
+| 2026-12-26 | Do not blur, brighten or crop photos during training. | The usual heavy changes. | They would change the true grade. |
+| 2026-12-26 | `torch` 2.14.1 with CUDA 12.6, and 2.3.1 with CUDA 12.1 as the fallback. | The newest version. | 2.14 is the last version with a ready build for the GTX 1050. |
+| 2026-12-26 | Add the linked patient unit to `sets.csv`. | Work it out again from the pairs file. | The pairs file is not in the repo and takes about half an hour to make. |
+| 2026-12-26 | MLflow on the laptop only, with its usage data switched off. | A server; plain files. | One person uses it. SQLite is its default store. |
+
 ## Made while building phase 1
 
 Choices inside the approved plan. Anurag can still change them, because no real photo has been processed.
