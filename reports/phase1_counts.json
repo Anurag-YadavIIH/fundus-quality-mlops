@@ -1,7 +1,7 @@
 {
   "labels_sha256": "34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480",
   "config_sha256": "ed87d82c6880346a874ea30ad2da629f6ec74ace0d4aef08c7799657d43ec9e5",
-  "sets_sha256": "9edcba9761ca46f76a9e53371d13d0204744c1aca63536807e4dbf402419a804",
+  "sets_sha256": "b4bc3b3aed9ac5712de269f1fc68bc66cc4c20833d2a94aaabc4b2df4eadf93c",
   "images": 12543,
   "patients": 8614,
   "photo_status": {

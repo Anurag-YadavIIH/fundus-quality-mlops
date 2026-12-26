@@ -17,7 +17,7 @@ from fundusq.labels import fetch_labels, read_labels
 from fundusq.photos import prepared_folder, process_all
 from fundusq.review import write_page
 
-SET_COLUMNS = ["image_id", "set", "group", "width", "height", "sha256"]
+SET_COLUMNS = ["image_id", "set", "group", "width", "height", "sha256", "unit"]
 
 
 def run_photos(config: Config, originals: Path, work: Path, workers: int) -> None:

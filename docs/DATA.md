@@ -41,7 +41,7 @@ The official EyeQ training part: 12,543 images from 8,614 patients. Good 8,347, 
 
 ## What the repo holds
 
-`data/ids/sets.csv` lists image ID, set, resolution group, original width and height, and the hash of each original. It does not hold grades.
+`data/ids/sets.csv` lists image ID, set, resolution group, original width and height, the hash of each original, and the linked patient unit. Patients who share a photo have the same unit. The unit was added on 2026-12-26 for phase 2, and no photo changed set. The file does not hold grades.
 
 ## Counts from the real photos
 

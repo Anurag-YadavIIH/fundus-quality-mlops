@@ -31,6 +31,7 @@ def build_sets(
     """
     table = labels.merge(records, on="image_id", how="left", validate="one_to_one")
     table["group"], table["set"], table["side"] = "", "unusable", ""
+    table["unit"] = table["patient_id"]
     usable = table[table["status"] == "ok"].copy()
     unusable = len(table) - len(usable)
     if unusable > config.max_unusable_share * len(table):
@@ -56,7 +57,7 @@ def build_sets(
         rows = kept["side"] == side
         kept.loc[rows, "set"] = side + "_" + assign_sets(kept[rows], shares, config.seed)
 
-    table.loc[usable.index, "group"] = usable["group"]
+    table.loc[usable.index, ["group", "unit"]] = usable[["group", "unit"]]
     table.loc[usable.index[is_removed], "set"] = "duplicate"
     table.loc[kept.index, ["set", "side"]] = kept[["set", "side"]]
 
@@ -84,16 +85,16 @@ def build_sets(
         "groups_before_removal": _grade_table(usable, "group"),
         "sets": _grade_table(table, "set"),
     }
-    check_sets(table, usable["unit"], new_group)
+    check_sets(table, new_group)
     return Phase1Sets(table, report)
 
 
-def check_sets(table: pd.DataFrame, units: pd.Series[int], new_group: str) -> None:
+def check_sets(table: pd.DataFrame, new_group: str) -> None:
     """Fail loudly if any promise in docs/PROTOCOL.md is broken."""
     used = table[~table["set"].isin(LEFT_OUT)]
     if (used.groupby("patient_id")["set"].nunique() > 1).any():
         raise AssertionError("a patient is in two sets")
-    if (used["set"].groupby(units.loc[used.index]).nunique() > 1).any():
+    if (used.groupby("unit")["set"].nunique() > 1).any():
         raise AssertionError("linked duplicates are in two sets")
     if ((used["side"] == "new") != (used["group"] == new_group)).any():
         raise AssertionError("the new group and the old groups are not separate")

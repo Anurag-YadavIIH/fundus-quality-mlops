@@ -90,6 +90,9 @@ def test_flow_is_correct_and_repeatable(project: Path, monkeypatch: pytest.Monke
     assert table.loc["34_left", "set"] == "unusable"
     assert table.loc["33_left", "set"] == "duplicate"
     assert (table["set"] == "duplicate").sum() == 1
+    # Patients 1 and 33 share a photo, so they are one unit. The rest are on their own.
+    assert table.loc["33_left", "unit"] == table.loc["1_left", "unit"] == 1
+    assert table.loc["2_left", "unit"] == 2
     new = table[table["set"].str.startswith("new_")]
     assert set(new["group"]) == {"500x500"}
     assert len(new) == 12
