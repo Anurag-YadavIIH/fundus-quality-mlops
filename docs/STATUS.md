@@ -6,7 +6,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
-| 2. Two models | In progress. Simple model chosen, network not trained | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, runs in `D:/fundusq_work/mlflow.db` | Anurag's yes for the 6 network runs, about 3 hours at most |
+| 2. Two models | In progress. Simple model chosen, network not trained | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, runs in `D:/fundusq_work/mlflow.db` | The 6 network runs, overnight. Anurag agreed on 2026-12-26 |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |

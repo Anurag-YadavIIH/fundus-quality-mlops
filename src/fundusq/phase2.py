@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass
@@ -10,11 +11,12 @@ from pathlib import Path
 
 import joblib
 import mlflow
+import pandas as pd
 import torch
 
 from fundusq.config import Config
 from fundusq.features import measure_all
-from fundusq.files import sha256, write_csv
+from fundusq.files import sha256, write_bytes, write_csv
 from fundusq.labels import read_labels
 from fundusq.network import (
     Photos,
@@ -35,6 +37,9 @@ from fundusq.simple import candidates, make_folds, pick, probabilities, try_cand
 from fundusq.tracking import Source, clean_commit, recorded
 
 TIMED, WARM_UP = 40, 8  # batches
+# Inside the work folder.
+SIMPLE_MODEL = "models/simple.joblib"
+CHOSEN_NETWORK = "models/chosen_network.json"
 
 
 @dataclass(frozen=True)
@@ -45,6 +50,8 @@ class Project:
     prepared: Path
     work: Path
     repo: Path
+    sets_file: Path
+    labels: pd.DataFrame
     hashes: dict[str, str]
 
     @property
@@ -52,24 +59,25 @@ class Project:
         return self.work / "weights" if self.settings.network.start_from == "imagenet" else None
 
 
+def to_photos(table: pd.DataFrame) -> Photos:
+    grades = codes(table["grade"].tolist())
+    return Photos(table["image_id"].tolist(), grades, table["unit"].to_numpy())
+
+
 def open_project(config: Config, settings_path: Path, work: Path, repo: Path) -> Project:
     sets_file = repo / "data" / "ids" / "sets.csv"
     labels = read_labels(work / "labels" / config.labels.file, config.labels)
     prepared = prepared_folder(work, config.image_size, config.jpeg_quality)
 
-    def photos(name: str) -> Photos:
-        table = load_open(sets_file, labels, name)
-        return Photos(
-            table["image_id"].tolist(), codes(table["grade"].tolist()), table["unit"].to_numpy()
-        )
-
     return Project(
         settings=load_phase2(settings_path),
-        fitting=photos(FITTING),
-        choosing=photos(CHOOSING),
+        fitting=to_photos(load_open(sets_file, labels, FITTING)),
+        choosing=to_photos(load_open(sets_file, labels, CHOOSING)),
         prepared=prepared,
         work=work,
         repo=repo,
+        sets_file=sets_file,
+        labels=labels,
         hashes={
             "sets_sha256": sha256(sets_file.read_bytes()),
             "labels_sha256": config.labels.sha256,
@@ -96,7 +104,7 @@ def run_simple(project: Project) -> None:
 
     winner = pick(tried)
     model = winner.candidate.build(settings.seed).fit(features, fitting.truth)
-    path = project.work / "models" / "simple.joblib"
+    path = project.work / SIMPLE_MODEL
     path.parent.mkdir(exist_ok=True)
     joblib.dump(model, path)
     seen = measure_all(choosing.ids, project.prepared)
@@ -123,11 +131,14 @@ def run_network(project: Project) -> None:
     best = max(done, key=lambda plan: done[plan].best["macro_f1"])
     for seed in others:
         _train_and_record(project, make_plan(settings, best.size, best.rate, seed), source)
-    print(f"chosen: {best.name}, {done[best].weights}")
+    file = done[best].weights.relative_to(project.work).as_posix()
+    chosen = json.dumps({"plan": asdict(best), "file": file}, indent=2)
+    write_bytes(project.work / CHOSEN_NETWORK, chosen.encode())
+    print(f"chosen: {chosen}")
 
 
 def _train_and_record(project: Project, plan: Plan, source: Source) -> Trained:
-    device = _device()
+    place = device()
     trained = train(
         plan,
         project.fitting,
@@ -135,12 +146,12 @@ def _train_and_record(project: Project, plan: Plan, source: Source) -> Trained:
         project.prepared,
         project.work / "models",
         project.weights_folder,
-        device,
+        place,
         "|".join([*project.hashes.values(), project.settings.network.start_from]),
     )
     noted = trained.folder / "recorded"
     if not noted.exists():  # a second start of this step must not record it twice
-        extra = {"device": device.type, "start_from": project.settings.network.start_from}
+        extra = {"device": place.type, "start_from": project.settings.network.start_from}
         with recorded(project.work, plan.name, source, {**asdict(plan), **extra}):
             for epoch, scores in enumerate(trained.history, 1):
                 named = {f"validation_{name}": value for name, value in scores.items()}
@@ -156,11 +167,11 @@ def _train_and_record(project: Project, plan: Plan, source: Source) -> Trained:
 
 def run_time(project: Project) -> None:
     """Time real training steps at each photo size. Nothing is saved or recorded."""
-    settings, device = project.settings.network, _device()
+    settings, place = project.settings.network, device()
     seconds = {}
     for size in settings.sizes:
         plan = make_plan(settings, size, settings.rates[0], settings.seeds[0])
-        per_photo, memory = _time_steps(project, plan, device)
+        per_photo, memory = _time_steps(project, plan, place)
         # Scoring old_validation is faster than training, so this is a little too high.
         epoch = per_photo * (len(project.fitting.ids) + len(project.choosing.ids))
         seconds[size] = epoch * settings.epochs
@@ -170,20 +181,20 @@ def run_time(project: Project) -> None:
         )
     first = len(settings.rates) * sum(seconds.values())
     more = (len(settings.seeds) - 1) * max(seconds.values())
-    print(f"all runs on {device.type}: at most {(first + more) / 3600:.1f} hours")
+    print(f"all runs on {place.type}: at most {(first + more) / 3600:.1f} hours")
 
 
-def _time_steps(project: Project, plan: Plan, device: torch.device) -> tuple[float, float]:
+def _time_steps(project: Project, plan: Plan, place: torch.device) -> tuple[float, float]:
     torch.manual_seed(plan.seed)
-    model = make_model(project.weights_folder).to(device).train()
+    model = make_model(project.weights_folder).to(place).train()
     optimiser = torch.optim.AdamW(model.parameters(), lr=plan.rate)
-    weigh = torch.nn.CrossEntropyLoss(weight=class_weights(project.fitting.truth).to(device))
+    weigh = torch.nn.CrossEntropyLoss(weight=class_weights(project.fitting.truth).to(place))
     steps: Iterator[tuple[torch.Tensor, torch.Tensor]] = islice(
         batches(project.fitting, project.prepared, plan, epoch=0), WARM_UP + TIMED
     )
     photos, start = 0, 0.0
     for number, (pixels, truth) in enumerate(steps):
-        loss = weigh(model(ready(pixels, device)), truth.to(device))
+        loss = weigh(model(ready(pixels, place)), truth.to(place))
         optimiser.zero_grad()
         loss.backward()
         optimiser.step()
@@ -192,9 +203,9 @@ def _time_steps(project: Project, plan: Plan, device: torch.device) -> tuple[flo
             start = time.perf_counter()
         else:
             photos += len(truth)
-    memory = torch.cuda.max_memory_allocated() / 1e9 if device.type == "cuda" else 0.0
+    memory = torch.cuda.max_memory_allocated() / 1e9 if place.type == "cuda" else 0.0
     return (time.perf_counter() - start) / photos, memory
 
 
-def _device() -> torch.device:
+def device() -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")

@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from fundusq.open_sets import load_open
+from fundusq.open_sets import load_gate, load_open
 
 CLOSED = [
     "old_gate",
@@ -27,5 +27,6 @@ def test_only_the_open_sets_load(tmp_path: Path) -> None:
     for name in CLOSED:
         with pytest.raises(PermissionError, match="closed"):
             load_open(path, labels, name)
+    assert load_gate(path, labels)["image_id"].tolist() == ["2_left"]
     with pytest.raises(ValueError, match="no grade"):
         load_open(path, labels[1:], "old_train")

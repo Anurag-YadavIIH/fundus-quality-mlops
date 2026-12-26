@@ -37,6 +37,13 @@ This writes `data/ids/sets.csv` and `reports/phase1_counts.json`. The photos ste
 uv run fundusq --work D:\fundusq_work simple
 uv run fundusq --work D:\fundusq_work time
 uv run fundusq --work D:\fundusq_work network
+uv run fundusq --work D:\fundusq_work freeze
+```
+
+Commit `reports/phase2_frozen.json`, then score both models on `old_gate`. This works only once.
+
+```powershell
+uv run fundusq --work D:\fundusq_work gate
 ```
 
 `simple` chooses the simple model. `time` estimates how long the network needs on this computer. `network` trains it, and can be stopped and started again. Runs that count need committed code. They are recorded in `D:\fundusq_work\mlflow.db`. On a computer without a suitable GPU, use `uv sync --extra cpu`.

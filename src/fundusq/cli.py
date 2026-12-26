@@ -1,4 +1,4 @@
-"""Command line. Phase 1: photos, pairs, sets. Phase 2: simple, time, network."""
+"""Command line. Phase 1: photos, pairs, sets. Phase 2: simple, time, network, freeze, gate."""
 
 from __future__ import annotations
 
@@ -97,6 +97,8 @@ def main(argv: list[str] | None = None) -> None:
     steps.add_parser("simple", help="choose and fit the simple model")
     steps.add_parser("time", help="time a few training steps of the network")
     steps.add_parser("network", help="train the network with every setting")
+    steps.add_parser("freeze", help="choose the Reject cut-offs and lock both models")
+    steps.add_parser("gate", help="score the locked models on old_gate, once")
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -109,9 +111,13 @@ def main(argv: list[str] | None = None) -> None:
             run_sets(config, args.config, args.work, Path.cwd())
         else:
             # Loaded here, because PyTorch and MLflow are slow to load and phase 1 needs neither.
-            from fundusq import phase2
+            from fundusq import gate, phase2
 
             project = phase2.open_project(config, args.phase2, args.work, Path.cwd())
-            {"simple": phase2.run_simple, "time": phase2.run_time, "network": phase2.run_network}[
-                args.step
-            ](project)
+            {
+                "simple": phase2.run_simple,
+                "time": phase2.run_time,
+                "network": phase2.run_network,
+                "freeze": gate.run_freeze,
+                "gate": gate.run_gate,
+            }[args.step](project)

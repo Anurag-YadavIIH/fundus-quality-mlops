@@ -8,6 +8,7 @@ import pandas as pd
 
 FITTING = "old_train"
 CHOOSING = "old_validation"
+GATE = "old_gate"
 OPEN = {FITTING, CHOOSING}
 
 
@@ -15,6 +16,15 @@ def load_open(sets_file: Path, labels: pd.DataFrame, name: str) -> pd.DataFrame:
     """Return image_id, unit and grade for one set, in a fixed order."""
     if name not in OPEN:
         raise PermissionError(f"{name} is closed in this step. Open sets: {sorted(OPEN)}")
+    return _load(sets_file, labels, name)
+
+
+def load_gate(sets_file: Path, labels: pd.DataFrame) -> pd.DataFrame:
+    """Only for the gate step, which runs once, on frozen models."""
+    return _load(sets_file, labels, GATE)
+
+
+def _load(sets_file: Path, labels: pd.DataFrame, name: str) -> pd.DataFrame:
     sets = pd.read_csv(sets_file)
     chosen = sets[sets["set"] == name]
     if chosen.empty:

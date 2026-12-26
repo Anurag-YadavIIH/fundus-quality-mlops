@@ -1,5 +1,6 @@
 """The phase 2 steps on drawn photos, on the CPU."""
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -41,6 +42,12 @@ turn_degrees = 15
 """
 
 
+def commit(repo: Path) -> None:
+    who = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+    for command in (["add", "."], [*who, "commit", "-q", "-m", "all"]):
+        subprocess.run(["git", *command], cwd=repo, check=True, capture_output=True)
+
+
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     repo, work = tmp_path / "repo", tmp_path / "work"
@@ -68,9 +75,8 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         text = text.replace(before, after)
     (repo / "phase1.toml").write_text(text, encoding="utf-8")
     (repo / "phase2.toml").write_text(SETTINGS, encoding="utf-8")
-    who = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
-    for command in (["init", "-q"], ["add", "."], [*who, "commit", "-q", "-m", "first"]):
-        subprocess.run(["git", *command], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    commit(repo)
     monkeypatch.chdir(repo)
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     return tmp_path
@@ -108,7 +114,7 @@ def test_the_network_step_can_be_started_again(
     capsys.readouterr()
     step(project, "network")
     assert run_names() == names
-    assert "epoch" not in capsys.readouterr().out
+    assert " epoch 1:" not in capsys.readouterr().out
 
 
 def test_timing_saves_nothing(
@@ -126,3 +132,32 @@ def test_uncommitted_code_stops_a_run_that_counts(project: Path, name: str) -> N
     (project / "repo/phase2.toml").write_text(SETTINGS + "\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match=r"phase2\.toml"):
         step(project, name)
+
+
+def test_the_gate_opens_once_and_only_for_frozen_models(project: Path) -> None:
+    repo, work = project / "repo", project / "work"
+    step(project, "simple")
+    step(project, "network")
+    step(project, "freeze")
+    with pytest.raises(RuntimeError, match="reports/"):
+        step(project, "gate")  # the freeze must be committed first
+    commit(repo)
+
+    model = work / "models/simple.joblib"
+    kept = model.read_bytes()
+    model.write_bytes(kept + b" ")
+    with pytest.raises(RuntimeError, match=r"changed since the freeze: \['simple'\]"):
+        step(project, "gate")
+    model.write_bytes(kept)
+
+    step(project, "gate")
+    results = json.loads((repo / "reports/phase2_results.json").read_text())
+    assert results["photos"] == 3
+    assert results["ships"] in {"simple", "network", "none"}
+    assert results["always_good"]["reject_sensitivity"]["value"] == 0
+    assert "_left" not in json.dumps(results)
+    assert {"gate: simple", "gate: network"} <= set(run_names())
+    commit(repo)
+    for name, reason in (("gate", "already opened"), ("freeze", "has been opened")):
+        with pytest.raises(RuntimeError, match=reason):
+            step(project, name)
