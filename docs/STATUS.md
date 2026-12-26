@@ -6,7 +6,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
-| 2. Two models | In progress | `docs/PHASE_2_PLAN.md` | Build the code, then time a few training steps |
+| 2. Two models | In progress. Simple model chosen, network not trained | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, runs in `D:/fundusq_work/mlflow.db` | Anurag's yes for the 6 network runs, about 3 hours at most |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |
@@ -23,6 +23,15 @@ Updated at the end of every session. Last update: 2026-12-26.
 - A code review found that the sets step could accept pairs made by older check code. Fixed, with a test. The sets did not change.
 - The `simplify` pass removed repeated code and made the detail count faster. A full pairs run with the new code gave the same `pairs.csv`, byte for byte, and the sets did not change.
 - The sets step ran twice and gave the same files. A separate script found no patient and no known copy in two sets.
+
+## Done in phase 2 so far, 2026-12-26
+
+- The rules for phase 2 were added to `docs/PROTOCOL.md` before any training.
+- `torch` 2.14.1 with CUDA 12.6 works on the GTX 1050. Its answers match the CPU's on random data.
+- The linked patient unit was added to `data/ids/sets.csv`. No photo changed set.
+- 16 settings of the simple model were tried on 5 patient-grouped folds of `old_train`. Boosted trees won with a mean macro F1 of 0.790. The best logistic regression had 0.767, which is more than one standard error (0.005) lower.
+- The chosen trees scored macro F1 0.819 and Reject sensitivity 0.818 on `old_validation`, before any Reject cut-off is set. This is not the final score. `old_gate` is still closed.
+- Network training was timed: about 2 minutes an epoch at 224 px and at 384 px, with at most 1.3 GB of GPU memory. All 6 runs need about 3 hours at most.
 
 ## Checked in the setup session
 
@@ -44,7 +53,6 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 ## Not verified
 
 - The size of the EyePACS test part. About 50 GB is a note in the audit repo.
-- Which PyTorch build works on the GTX 1050. The phase 2 plan proposes `2.14.1` with `cu126`, and `2.3.1+cu121` as the fallback. Neither has been tried in this project.
 - How many copies the search still misses. It is known only that all 42 copies found so far are found again.
 - The 4 patients whose left and right photos look like the same photo. A person has not looked.
 - The CI workflow. It has never run, because nothing is pushed.
