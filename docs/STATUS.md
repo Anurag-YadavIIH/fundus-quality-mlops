@@ -53,7 +53,7 @@ Anurag said yes, and `old_gate` was scored once with the frozen models: 1,456 ph
 
 | | Always Good | Boosted trees | Network | Network minus trees (95% interval) |
 |---|---|---|---|---|
-| Macro F1 | 0.270 | 0.822 | 0.888 | 0.065 (0.037 to 0.094) |
+| Macro F1 | 0.270 | 0.822 | 0.888 | 0.065 (0.037 to 0.095) |
 | Reject sensitivity | 0.000 | 0.890 | 0.882 | -0.009 (-0.062 to 0.042) |
 | Accuracy | 0.681 | 0.890 | 0.933 | 0.043 (0.027 to 0.061) |
 | Brier score, lower is better | 0.637 | 0.150 | 0.107 | -0.044 (-0.064 to -0.025) |
