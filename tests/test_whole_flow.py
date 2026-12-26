@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from types import ModuleType
 
 import pandas as pd
 import pytest
@@ -66,12 +67,15 @@ def project(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def step(project: Path, *args: str, work: str = "work") -> None:
+    cli.main(["--config", str(project / "config.toml"), "--work", str(project / work), *args])
+
+
 def run(project: Path, work: str = "work") -> None:
-    base = ["--config", str(project / "config.toml"), "--work", str(project / work)]
     originals = str(project / "originals")
-    cli.main([*base, "photos", "--originals", originals, "--workers", "2"])
-    cli.main([*base, "pairs"])
-    cli.main([*base, "sets"])
+    step(project, "photos", "--originals", originals, "--workers", "2", work=work)
+    step(project, "pairs", work=work)
+    step(project, "sets", work=work)
 
 
 def test_flow_is_correct_and_repeatable(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -120,8 +124,7 @@ def test_an_unclear_pair_stops_the_sets_until_it_is_judged(
     judged = project / "data/ids/judged_pairs.csv"
     judged.parent.mkdir(parents=True)
     judged.write_text("image_a,image_b,same\n1_left,33_left,no\n", encoding="utf-8")
-    base = ["--config", str(settings), "--work", str(project / "work")]
-    cli.main([*base, "sets"])
+    step(project, "sets")
     report = json.loads((project / "reports/phase1_counts.json").read_text())
     assert (report["matching_pairs"], report["pairs_judged_by_a_person"]) == (0, 1)
 
@@ -137,28 +140,18 @@ def test_out_of_date_pairs_stop_the_run(project: Path, monkeypatch: pytest.Monke
     run(project)
     records = project / "work/photos.csv"
     records.write_bytes(records.read_bytes().replace(b"34_left,missing", b"34_left,unreadable"))
-    base = ["--config", str(project / "config.toml"), "--work", str(project / "work")]
     with pytest.raises(ValueError, match="run the pairs step again"):
-        cli.main([*base, "sets"])
+        step(project, "sets")
 
 
-def test_pairs_from_another_check_version_stop_the_run(
-    project: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("module", "name"), [(duplicates, "CHECK_VERSION"), (photos, "PREPARE_VERSION")]
+)
+def test_pairs_from_another_version_stop_the_run(
+    project: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType, name: str
 ) -> None:
     monkeypatch.chdir(project)
     run(project)
-    monkeypatch.setattr(duplicates, "CHECK_VERSION", 0, raising=False)
-    base = ["--config", str(project / "config.toml"), "--work", str(project / "work")]
+    monkeypatch.setattr(module, name, getattr(module, name) + 1)
     with pytest.raises(ValueError, match="run the pairs step again"):
-        cli.main([*base, "sets"])
-
-
-def test_pairs_from_another_preparation_version_stop_the_run(
-    project: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.chdir(project)
-    run(project)
-    monkeypatch.setattr(photos, "PREPARE_VERSION", photos.PREPARE_VERSION + 1)
-    base = ["--config", str(project / "config.toml"), "--work", str(project / "work")]
-    with pytest.raises(ValueError, match="run the pairs step again"):
-        cli.main([*base, "sets"])
+        step(project, "sets")

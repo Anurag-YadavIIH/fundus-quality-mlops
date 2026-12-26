@@ -11,7 +11,8 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from itertools import groupby
 from pathlib import Path
-from typing import BinaryIO
+from tempfile import TemporaryFile
+from typing import IO
 
 import cv2
 import numpy as np
@@ -26,7 +27,6 @@ CHECK_VERSION = 2
 BLOCK = 1024
 MAX_SHIFT = 5  # squares of the screen map, about 15% of its width
 WORKERS = 4
-Pair = tuple[str, str]
 RowPair = tuple[int, int]
 
 
@@ -50,16 +50,15 @@ def find_pairs(
     """
     ids = photos["image_id"].tolist()
     patients = photos["patient_id"].to_numpy()
-    store = _DetailStore(prepared.parent / "details.tmp")
-    try:
+    # In the work folder, because the file is large and the system folder may be small.
+    with TemporaryFile(dir=prepared.parent) as file:
+        store = _DetailStore(file)
         maps = _read_photos(ids, prepared, store)
         ranks = best_partners(maps, patients, partners)
         points = store.count_points(list(ranks))
         matched = [pair for pair, count in points.items() if count >= unclear_from]
         others = _pairs_of_same_patients(matched, patients) - ranks.keys()
         points |= store.count_points(list(others))
-    finally:
-        store.path.unlink(missing_ok=True)
     rows = [(ids[a], ids[b], ranks.get((a, b), 0), points[a, b]) for a, b in sorted(points)]
     return pd.DataFrame(rows, columns=["image_a", "image_b", "rank", "points"])
 
@@ -67,22 +66,22 @@ def find_pairs(
 class _DetailStore:
     """Details of every photo, in one temporary file. They do not fit in memory."""
 
-    def __init__(self, path: Path) -> None:
-        self.path = path
+    def __init__(self, file: IO[bytes]) -> None:
+        self.file = file
         self.places: list[tuple[int, int]] = []  # start in the file, number of details
 
-    def add(self, file: BinaryIO, found: Details | None) -> None:
-        self.places.append((file.tell(), 0 if found is None else len(found[0])))
+    def add(self, found: Details | None) -> None:
+        self.places.append((self.file.tell(), 0 if found is None else len(found[0])))
         if found is not None:
-            file.write(found[0].tobytes() + found[1].tobytes())
+            self.file.write(found[0].tobytes() + found[1].tobytes())
 
-    def read(self, file: BinaryIO, row: int) -> Details | None:
+    def read(self, row: int) -> Details | None:
         start, count = self.places[row]
         if count == 0:
             return None
-        file.seek(start)
-        spots = np.frombuffer(file.read(count * 8), np.float32).reshape(count, 2)
-        return spots, np.frombuffer(file.read(count * 128), np.uint8).reshape(count, 128)
+        self.file.seek(start)
+        spots = np.frombuffer(self.file.read(count * 8), np.float32).reshape(count, 2)
+        return spots, np.frombuffer(self.file.read(count * 128), np.uint8).reshape(count, 128)
 
     def count_points(self, pairs: list[RowPair]) -> dict[RowPair, int]:
         """Hold one block of first photos in memory and read the second ones in file order.
@@ -91,15 +90,15 @@ class _DetailStore:
         """
         points: dict[RowPair, int] = {}
         ordered = sorted((a // BLOCK, b, a) for a, b in pairs)
-        with self.path.open("rb") as file:
-            for _, in_block in groupby(ordered, key=lambda item: item[0]):
-                block = list(in_block)
-                first = {a: self.read(file, a) for a in sorted({a for _, _, a in block})}
-                for b, group in groupby(block, key=lambda item: item[1]):
-                    second = self.read(file, b)
-                    for _, _, a in group:
-                        points[a, b] = lined_up(first[a], second)
-                print(f"checked: {len(points)}/{len(pairs)}", flush=True)
+        for _, in_block in groupby(ordered, key=lambda item: item[0]):
+            block = list(in_block)
+            first = {a: self.read(a) for a in sorted({a for _, _, a in block})}
+            for b, group in groupby(block, key=lambda item: item[1]):
+                second = self.read(b)
+                for _, _, a in group:
+                    points[a, b] = lined_up(first[a], second)
+            del first  # before the next block is read, or two are in memory at once
+            print(f"checked: {len(points)}/{len(pairs)}", flush=True)
         return points
 
 
@@ -111,11 +110,11 @@ def _read_photos(ids: list[str], prepared: Path, store: _DetailStore) -> Floats:
         return screen_map(image), details(image)
 
     maps = np.zeros((len(ids), SCREEN_SIDE, SCREEN_SIDE), np.float32)
-    with store.path.open("wb") as file, ThreadPoolExecutor(WORKERS) as pool:
+    with ThreadPoolExecutor(WORKERS) as pool:
         for start in range(0, len(ids), BLOCK):
             for row, (small, found) in enumerate(pool.map(look, ids[start : start + BLOCK]), start):
                 maps[row] = small
-                store.add(file, found)
+                store.add(found)
             print(f"read: {min(start + BLOCK, len(ids))}/{len(ids)}", flush=True)
     return maps
 
@@ -189,7 +188,7 @@ def merge_matching(pairs: pd.DataFrame) -> list[list[str]]:
     strong = pairs[pairs["same"]].sort_values(
         ["points", "image_a", "image_b"], ascending=[False, True, True]
     )
-    ordered: list[Pair] = list(zip(strong["image_a"], strong["image_b"], strict=True))
+    ordered: list[tuple[str, str]] = list(zip(strong["image_a"], strong["image_b"], strict=True))
     matched = {frozenset(pair) for pair in ordered}
     cluster_of: dict[str, set[str]] = {}
     for a, b in ordered:

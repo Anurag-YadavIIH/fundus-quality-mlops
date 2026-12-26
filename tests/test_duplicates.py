@@ -40,14 +40,18 @@ def shifted(image: Image) -> Image:
     return np.roll(image, (18, 24), axis=(0, 1))
 
 
+def ready(image: Image) -> Image:
+    return prepare(image, 512).image
+
+
+def points(a: Image, b: Image) -> int:
+    return lined_up(details(ready(a)), details(ready(b)))
+
+
 def test_black_photos_do_not_match_each_other() -> None:
     black = np.zeros((600, 800, 3), np.uint8)
     assert not screen_map(black).any()
     assert points(black, black) == 0
-
-
-def points(a: Image, b: Image) -> int:
-    return lined_up(details(prepare(a, 512).image), details(prepare(b, 512).image))
 
 
 def turned(image: Image) -> Image:
@@ -105,7 +109,7 @@ def moved(image: Image, right: int, down: int) -> Image:
 
 
 def test_the_screen_finds_a_copy_that_a_fixed_position_misses() -> None:
-    eyes = [prepare(draw_retina(seed), 512).image for seed in range(12)]
+    eyes = [ready(draw_retina(seed)) for seed in range(12)]
     maps = np.stack([screen_map(image) for image in [*eyes, moved(eyes[0], 60, -45)]])
     flat = maps.reshape(len(maps), -1)
     fixed = flat[1:] @ flat[0]
@@ -117,7 +121,7 @@ def test_the_screen_finds_a_copy_that_a_fixed_position_misses() -> None:
 def test_partners_are_ranked_and_never_from_the_same_patient(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    maps = np.stack([screen_map(prepare(draw_retina(s), 512).image) for s in (1, 1, 1, 2, 3)])
+    maps = np.stack([screen_map(ready(draw_retina(s))) for s in (1, 1, 1, 2, 3)])
     patients = np.array([1, 1, 2, 3, 4])
     ranks = best_partners(maps, patients, 2)
     assert (0, 1) not in ranks
@@ -128,7 +132,7 @@ def test_partners_are_ranked_and_never_from_the_same_patient(
 
 
 def test_a_photo_with_no_structure_gets_no_partners() -> None:
-    eye = screen_map(prepare(draw_retina(1), 512).image)
+    eye = screen_map(ready(draw_retina(1)))
     blank = np.zeros_like(eye)
     assert best_partners(np.stack([eye, blank, blank]), np.arange(3), 2) == {}
 
@@ -207,8 +211,8 @@ def test_each_photo_is_read_once_and_blocks_do_not_change_the_counts(
 
 
 def test_matching_agrees_with_opencv() -> None:
-    first = details(prepare(draw_retina(1), 512).image)
-    second = details(prepare(turned(draw_retina(1)), 512).image)
+    first = details(ready(draw_retina(1)))
+    second = details(ready(turned(draw_retina(1))))
     assert first is not None
     assert second is not None
     looks = (first[1].astype(np.float32), second[1].astype(np.float32))
