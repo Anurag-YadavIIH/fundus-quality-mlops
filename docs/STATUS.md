@@ -5,7 +5,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 | Phase | State | Evidence | Next step |
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
-| 1. Data and protocol | Real run and phase review done. One cleanup step left | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | `simplify` pass over the phase 1 code |
+| 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
 | 2. Two models | Not started | | |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
@@ -21,6 +21,7 @@ Updated at the end of every session. Last update: 2026-12-26.
 - The first duplicate rule did not work on real photos. It was replaced, and a bug in the new one was found and fixed. Every step is under "Changes" in `docs/PROTOCOL.md`.
 - 42 copies across patients were found and one of each was removed.
 - A code review found that the sets step could accept pairs made by older check code. Fixed, with a test. The sets did not change.
+- The `simplify` pass removed repeated code and made the detail count faster. A full pairs run with the new code gave the same `pairs.csv`, byte for byte, and the sets did not change.
 - The sets step ran twice and gave the same files. A separate script found no patient and no known copy in two sets.
 
 ## Checked in the setup session
@@ -48,11 +49,9 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 - The 4 patients whose left and right photos look like the same photo. A person has not looked.
 - The CI workflow. It has never run, because nothing is pushed.
 - The newest code on Linux. The tests passed on Linux in the setup session, before the duplicate check changed.
-- A full run on another computer. The last full pairs run took 53 minutes on this laptop, before the bug fix. The run after it was not timed.
+- A full run on another computer. The last full pairs run took 32 minutes on this laptop.
 
-## To finish phase 1
+## Next
 
-1. Run the `simplify` skill, as `CLAUDE.md` asks at the end of each phase. The `code-review` skill has been run.
-2. Optional: retry the 3 interview questions. They were asked on 2026-12-26 and closed with model answers.
-
-Phase 2 starts only after Anurag says yes to its plan.
+- Optional: retry the 3 phase 1 interview questions. They were asked on 2026-12-26 and closed with model answers.
+- Phase 2 starts only after Anurag says yes to its plan.
