@@ -6,7 +6,7 @@ Updated at the end of every session. Last update: 2026-12-27.
 |---|---|---|---|
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
-| 2. Two models | In progress. Both models trained and frozen, `old_gate` still closed | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, runs in `D:/fundusq_work/mlflow.db` | Open `old_gate` once, after Anurag's yes |
+| 2. Two models | In progress. `old_gate` scored once, the network ships. End of phase review left | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, `reports/phase2_results.json`, runs in `D:/fundusq_work/mlflow.db` | Code cleanup, phase review and 3 interview questions |
 | 3. Registry and service | Not started | | |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |
@@ -47,6 +47,25 @@ Updated at the end of every session. Last update: 2026-12-27.
 - Both models are frozen in `reports/phase2_frozen.json`. With the Reject cut-offs set on `old_validation`, the trees score macro F1 0.805 and Reject sensitivity 0.903. The network scores 0.882 and 0.909. Always answering Good would be right for 68.2% of these photos.
 - These scores are too hopeful, more so for the network. Its setting, its epoch and its cut-off were all chosen on `old_validation`. For the trees only the cut-off was.
 
+### The gate result, 2026-12-27
+
+Anurag said yes, and `old_gate` was scored once with the frozen models: 1,456 photos from 998 linked patients. The scores were worked out again from the counts with separate code and agree.
+
+| | Always Good | Boosted trees | Network | Network minus trees (95% interval) |
+|---|---|---|---|---|
+| Macro F1 | 0.270 | 0.822 | 0.888 | 0.065 (0.037 to 0.094) |
+| Reject sensitivity | 0.000 | 0.890 | 0.882 | -0.009 (-0.062 to 0.042) |
+| Accuracy | 0.681 | 0.890 | 0.933 | 0.043 (0.027 to 0.061) |
+| Brier score, lower is better | 0.637 | 0.150 | 0.107 | -0.044 (-0.064 to -0.025) |
+| Calibration error, lower is better | 0.319 | 0.021 | 0.026 | 0.005 (-0.012 to 0.020) |
+
+- **The network ships.** Both models are over the 0.85 safety floor. The network's gain is over 0.02 and its interval is above zero.
+- **The network is not safer.** It caught 201 of 228 Reject photos and the trees caught 203. The gain comes from Usable photos (F1 0.796 against 0.685) and from fewer false Rejects (21 against 60).
+- **The floor is passed, but not with certainty.** The rule uses the score itself. The network's interval for Reject sensitivity is 0.835 to 0.925, so the true value could be under 0.85.
+- 3 Reject photos were called Good by the network, and 5 by the trees.
+- The gate scores did not fall below the validation scores for macro F1. Reject sensitivity fell from 0.909 to 0.882 for the network and from 0.903 to 0.890 for the trees.
+- This is about the old resolution groups only. Nothing is known yet about the new group.
+
 ## Checked in the setup session
 
 These came from throwaway scripts that are not in this repo. Phase 1 will reproduce them with committed, tested code.
@@ -76,4 +95,4 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 ## Next
 
 - Optional: retry the 3 phase 1 interview questions. They were asked on 2026-12-26 and closed with model answers.
-- Phase 2 stops for Anurag's yes once more, before `old_gate` is opened.
+- `old_gate` has been used once. It is used again for the promotion rule in phase 6. The locked test sets are still closed.

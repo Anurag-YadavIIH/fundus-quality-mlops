@@ -4,7 +4,7 @@ A retinal image quality model run as a production service. It grades a fundus ph
 
 **The question.** When photos from an unseen resolution group arrive, does the monitoring notice before accuracy is known, how often does it raise false alarms, and does retraining fix the problem?
 
-**The result.** None yet. No model has been trained. See `docs/STATUS.md`.
+**The result.** Not answered yet, because monitoring and retraining are not built. So far two models have been compared once on 1,456 held-out photos from the old resolution groups. A small network (ResNet-18) scored macro F1 0.888 and boosted trees on simple features scored 0.822. The gap is 0.065, with a 95% interval of 0.037 to 0.094, so the network ships by the rule written before training. It caught 88.2% of the Reject photos (95% interval 83.5% to 92.5%), no better than the trees at 89.0%. See `docs/STATUS.md`.
 
 **The limits.** This is a research project, not a medical device. The EyeQ page gives a CC BY-NC-SA 4.0 licence for non-commercial use only, so the model cannot go into a product. The photos were provided by EyePACS, and their terms do not allow sharing them. See `docs/DATA.md`. Camera names are not provided. Image resolution is only a stand-in for camera or site.
 
