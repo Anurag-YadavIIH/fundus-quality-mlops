@@ -7,7 +7,7 @@ Updated at the end of every session. Last update: 2026-12-27.
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
 | 2. Two models | In progress. `old_gate` scored once, the network ships. End of phase review left | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, `reports/phase2_results.json`, runs in `D:/fundusq_work/mlflow.db` | The 3 interview questions. Question 1 was asked on 2026-12-27 and is still open |
-| 3. Registry and service | Plan proposed, no code yet | `docs/PHASE_3_PLAN.md` | Anurag's yes to the plan |
+| 3. Registry and service | In progress. Plan approved on 2026-12-27 | `docs/PHASE_3_PLAN.md` | Export, registry, service, Docker |
 | 4. Automated deployment | Not started | | |
 | 5. Monitoring | Not started | | |
 | 6. Retraining | Not started | | |

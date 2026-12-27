@@ -1,6 +1,6 @@
 # Phase 3 plan: registry and service
 
-State: **proposed** on 2026-12-27. Waiting for Anurag's yes. No phase 3 code has been written.
+State: **approved** by Anurag on 2026-12-27, before any phase 3 code was written. Kept as it was approved.
 
 ## The goal
 
