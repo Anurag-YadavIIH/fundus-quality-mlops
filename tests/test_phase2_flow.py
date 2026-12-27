@@ -55,21 +55,22 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     repo, work = tmp_path / "repo", tmp_path / "work"
     (repo / "data/ids").mkdir(parents=True)
     (work / "labels").mkdir(parents=True)
-    ids = [f"{n}_left" for n in range(1, 61)]
-    grades = np.arange(60) % 3
+    ids = [f"{n}_left" for n in range(1, 73)]
+    grades = np.arange(72) % 3
     for name, grade in zip(ids, grades, strict=True):
         image = draw_retina(int(name.split("_")[0]), 300, 300, (1.4, 0.7, 0.25)[grade])
         save_photo(name, image, tmp_path, prepared_folder(work, 512, 95))
     labels = pd.DataFrame({"image": [f"{name}.jpeg" for name in ids], "quality": grades})
     labels.to_csv(work / "labels/labels.csv")
     sets = ["old_train"] * 24 + ["old_validation"] * 9 + ["old_gate"] * 3
-    for name in ("old_replay_threshold", "old_replay_check", "new_label_pool", "new_gate"):
+    replay = ("old_replay_threshold", "old_replay_check", "new_label_pool")
+    for name in (*replay, "new_gate", "old_locked_test", "new_locked_test"):
         sets += [name] * 6
-    pd.DataFrame({"image_id": ids, "set": sets, "unit": range(60)}).to_csv(
+    pd.DataFrame({"image_id": ids, "set": sets, "unit": range(72)}).to_csv(
         repo / "data/ids/sets.csv", index=False
     )
     text = CONFIG.read_text(encoding="utf-8")
-    old = {"Label_EyeQ_train.csv": "labels.csv", "12543": "60"}
+    old = {"Label_EyeQ_train.csv": "labels.csv", "12543": "72"}
     old["34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480"] = sha256(
         (work / "labels/labels.csv").read_bytes()
     )
@@ -271,9 +272,34 @@ def test_retraining_waits_for_a_yes_and_the_gates_open_once(
     commit(repo)
     with pytest.raises(RuntimeError, match="nothing was promoted"):
         step(project, "register")
+    with pytest.raises(RuntimeError, match="nothing was promoted"):
+        step(project, "locked", "--approved-by", "a person")
     path.write_text(json.dumps({**results, "promoted_labels": 4}))
     commit(repo)
     step(project, "register")
     tags = mlflow.MlflowClient().get_model_version(deploy.REGISTERED, "1").tags
     assert tags["weights_sha256"] == results["candidates"][0]["sha256"]
     assert float(tags["reject_cutoff"]) == results["candidates"][0]["reject_cutoff"]
+
+    # The locked test: a name, frozen models, and only once.
+    with pytest.raises(PermissionError, match="name of the person"):
+        step(project, "locked", "--approved-by", " ")
+    weights = project / "work" / results["candidates"][0]["file"]
+    right = weights.read_bytes()
+    weights.write_bytes(right + b"x")
+    with pytest.raises(RuntimeError, match="changed since the freeze"):
+        step(project, "locked", "--approved-by", "a person")
+    weights.write_bytes(right)
+    assert not (repo / "reports/phase7_locked_test.json").exists()
+    step(project, "locked", "--approved-by", "a person")
+    locked = json.loads((repo / "reports/phase7_locked_test.json").read_text())
+    assert locked["photos"] == {"old_locked_test": 6, "new_locked_test": 6}
+    assert locked["approved_by"] == "a person"
+    before, after = (
+        locked[one]["scores"]["new_locked_test"]["macro_f1"]["value"] for one in ("before", "after")
+    )
+    assert locked["change"]["new_locked_test"]["macro_f1"]["value"] == after - before
+    assert "_left" not in json.dumps(locked)
+    commit(repo)
+    with pytest.raises(RuntimeError, match="already opened"):
+        step(project, "locked", "--approved-by", "a person")

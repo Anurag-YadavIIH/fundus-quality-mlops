@@ -113,6 +113,10 @@ def main(argv: list[str] | None = None) -> None:
     steps.add_parser("request", help="write a retraining request from the drift report")
     steps.add_parser("retrain", help="after approval: train one model for each label budget")
     steps.add_parser("promote", help="score the live and the new models on both gates, once")
+    locked = steps.add_parser(
+        "locked", help="score the last two live models on the locked test, once"
+    )
+    locked.add_argument("--approved-by", required=True, help="the person who said yes")
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -136,6 +140,11 @@ def main(argv: list[str] | None = None) -> None:
                     "retrain": retrain.run_retrain,
                     "promote": retrain.run_promotion,
                 }[args.step](project)
+                return
+            if args.step == "locked":
+                from fundusq.locked import run_locked
+
+                run_locked(project, args.approved_by)
                 return
             if args.step == "replay":
                 from fundusq.replay import run_replay

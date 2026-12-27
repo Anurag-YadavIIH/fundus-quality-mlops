@@ -1,0 +1,23 @@
+{
+  "model_version": "3",
+  "photos": "60 drawn retinas of 2400 by 1600, one at a time",
+  "log_lines": 60,
+  "billed_ms": {
+    "p50": 283.0,
+    "p95": 291.0
+  },
+  "seen_from_the_laptop_ms": {
+    "p50": 523,
+    "p95": 769
+  },
+  "cold_starts_of_the_last_day_ms": [
+    9809.37,
+    6875.49,
+    3758.55
+  ],
+  "memory_mb": {
+    "given": 2048.0,
+    "most_used": 400.0
+  },
+  "usd_for_1000_photos_without_free_use": 0.0096
+}

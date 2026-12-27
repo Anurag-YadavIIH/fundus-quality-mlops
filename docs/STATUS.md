@@ -1,6 +1,6 @@
 # Status
 
-Updated at the end of every session. Last update: 2026-12-27.
+Updated at the end of every session. Last update: 2026-12-28.
 
 | Phase | State | Evidence | Next step |
 |---|---|---|---|
@@ -8,10 +8,10 @@ Updated at the end of every session. Last update: 2026-12-27.
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
 | 2. Two models | In progress. `old_gate` scored once, the network ships. End of phase review left | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, `reports/phase2_results.json`, runs in `D:/fundusq_work/mlflow.db` | The 3 interview questions. Question 1 was asked on 2026-12-27 and is still open |
 | 3. Registry and service | Done, except the review and the questions. The running service gives the same grades as PyTorch on 970 photos | `docs/PHASE_3_PLAN.md`, `reports/service_v2.json` | Code review, then 3 interview questions |
-| 4. Automated deployment | In progress. The empty AWS setup is live, and the teardown was tested on it. No service runs there | `docs/PHASE_4_PLAN.md`, `infra/`, `scripts/teardown.py`, `.github/workflows/release.yml` | Push, first release, blocked release, rollback. **AWS must be removed before mid January 2027, when the free plan ends** |
+| 4. Automated deployment | Done, except the questions. Released from GitHub without a stored key, one release blocked, one rolled back. **Still live on AWS. It must be removed before mid January 2027** | `docs/PHASE_4_PLAN.md`, `reports/phase7_aws.json`, `scripts/teardown.py` | Teardown, then 3 interview questions |
 | 5. Monitoring | Done, except the review and the questions. **The alert misses its 5% false alarm rule**: 14.1% for PSI, 6.0% for KS. One live run with the dashboard worked | `docs/PHASE_5_PLAN.md`, `reports/phase5_drift.json`, `reports/phase5_live.json` | 3 interview questions |
-| 6. Retraining | Code written and tested on drawn photos. The request is written and waits for approval. Nothing trained, `new_gate` closed | `docs/PHASE_6_PLAN.md`, `src/fundusq/retrain.py` | Anurag's yes, then about 3 hours of training |
-| 7. Finish | Not started | | |
+| 6. Retraining | Done, except the questions. Both gates opened once. The model with 799 new labels passed and is live as version 3. It may partly be luck, see the plan | `docs/PHASE_6_PLAN.md`, `reports/phase6_results.json`, `reports/service_v3.json`, `reports/drift_v3.json` | 3 interview questions |
+| 7. Finish | In progress. The rules of the locked test are written. It is closed | `docs/PHASE_7_PLAN.md` | Anurag's yes for the locked test |
 
 ## Done in the phase 1 run, 2026-12-24 to 2026-12-26
 
@@ -107,9 +107,6 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 
 ## Not verified
 
-- The service on AWS, the release workflow, a blocked release and a rollback. All four are tested only with stand-ins.
-- The container job on GitHub. The same script passes on this laptop.
-- Retraining on real photos. The code is tested on drawn ones.
 - The locked test.
 - The size of the EyePACS test part. About 50 GB is a note in the audit repo.
 - How many copies the search still misses. It is known only that all 42 copies found so far are found again.
@@ -119,4 +116,4 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 ## Next
 
 - Optional: retry the 3 phase 1 interview questions. They were asked on 2026-12-26 and closed with model answers.
-- `old_gate` has been used once. It is used again for the promotion rule in phase 6. The locked test sets are still closed.
+- `old_gate` has been used twice and `new_gate` once. The locked test sets are still closed.

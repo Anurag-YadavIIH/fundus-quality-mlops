@@ -4,6 +4,7 @@ promotion rule. The rules are in docs/PHASE_6_PLAN.md."""
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -159,6 +160,43 @@ def passes(after: dict[str, Any], change: dict[str, Any]) -> dict[str, bool]:
     }
 
 
+def ask(one: dict[str, Any], sets: Mapping[str, Photos], project: Project) -> dict[str, Answers]:
+    """The answers of one frozen model on each set."""
+    path = project.work / one["file"]
+    if sha256(path.read_bytes()) != one["sha256"]:
+        raise RuntimeError(f"changed since the freeze: {one['file']}")
+    plan = Plan(**json.loads((project.work / CHOSEN_NETWORK).read_text())["plan"])
+    place = device()
+    network = load_trained(path, place)
+    return {
+        name: Answers(
+            photos.truth,
+            photos.units,
+            predict(network, photos, project.prepared, plan, place),
+            one["reject_cutoff"],
+        )
+        for name, photos in sets.items()
+    }
+
+
+def about(found: dict[str, Answers], project: Project) -> dict[str, Any]:
+    return {name: described(one, project) for name, one in found.items()}
+
+
+def change(
+    after: dict[str, Answers], before: dict[str, Answers], project: Project
+) -> dict[str, Any]:
+    """How far the scores moved on each set, with paired intervals."""
+    samples, seed, result = project.settings.bootstrap_samples, project.settings.seed, {}
+    for name, one in after.items():
+        limits = paired_difference(one, before[name], samples, seed)
+        now, then = score(one), score(before[name])
+        result[name] = {
+            key: {"value": now[key] - then[key], "interval": limits[key]} for key in limits
+        }
+    return result
+
+
 def run_promotion(project: Project) -> None:
     """Score the live model and every frozen candidate on both gates. Once."""
     source = project.source()
@@ -167,8 +205,6 @@ def run_promotion(project: Project) -> None:
         raise RuntimeError(f"the gates were already opened. See {RESULTS}.")
     frozen = json.loads((project.repo / CANDIDATES).read_text())
     kept = json.loads((project.repo / FROZEN).read_text())["models"]["network"]
-    plan = Plan(**json.loads((project.work / CHOSEN_NETWORK).read_text())["plan"])
-    place, settings = device(), project.settings
     everyone = [kept, *frozen["candidates"], frozen["live_with_a_new_cutoff"]]
     for one in everyone:
         if sha256((project.work / one["file"]).read_bytes()) != one["sha256"]:
@@ -179,36 +215,11 @@ def run_promotion(project: Project) -> None:
         NEW_GATE: to_photos(load_new_gate(project.sets_file, project.labels)),
     }
 
-    def answers(one: dict[str, Any]) -> dict[str, Answers]:
-        network = load_trained(project.work / one["file"], place)
-        return {
-            name: Answers(
-                photos.truth,
-                photos.units,
-                predict(network, photos, project.prepared, plan, place),
-                one["reject_cutoff"],
-            )
-            for name, photos in gates.items()
-        }
-
-    def about(found: dict[str, Answers]) -> dict[str, Any]:
-        return {name: described(one, project) for name, one in found.items()}
-
-    def change(found: dict[str, Answers]) -> dict[str, Any]:
-        result = {}
-        for name, one in found.items():
-            limits = paired_difference(one, live[name], settings.bootstrap_samples, settings.seed)
-            now, then = score(one), score(live[name])
-            result[name] = {
-                key: {"value": now[key] - then[key], "interval": limits[key]} for key in limits
-            }
-        return result
-
-    live = answers(kept)
+    live = ask(kept, gates, project)
     rows = []
     for one in frozen["candidates"]:
-        found = answers(one)
-        after, moved = about(found), change(found)
+        found = ask(one, gates, project)
+        after, moved = about(found, project), change(found, live, project)
         rule = passes(after, moved)
         rows.append({**one, "scores": after, "change": moved, "rule": rule})
         with recorded(project.work, f"promotion: {one['labels']} labels", source, one):
@@ -216,7 +227,7 @@ def run_promotion(project: Project) -> None:
                 named = {f"{gate}_{key}": v["value"] for key, v in scores.items() if "value" in v}
                 mlflow.log_metrics(named)
     winner = next((row for row in rows if all(row["rule"].values())), None)
-    cheapest = answers(frozen["live_with_a_new_cutoff"])
+    cheapest = ask(frozen["live_with_a_new_cutoff"], gates, project)
     write_report(
         project.repo / RESULTS,
         {
@@ -225,12 +236,12 @@ def run_promotion(project: Project) -> None:
             "photos": {name: len(photos.ids) for name, photos in gates.items()},
             "patient_units": {name: len(np.unique(p.units)) for name, p in gates.items()},
             "promoted_labels": winner["labels"] if winner else None,
-            "live": about(live),
+            "live": about(live, project),
             "candidates": rows,
             "live_with_a_new_cutoff": {
                 **frozen["live_with_a_new_cutoff"],
-                "scores": about(cheapest),
-                "change": change(cheapest),
+                "scores": about(cheapest, project),
+                "change": change(cheapest, live, project),
             },
         },
     )
