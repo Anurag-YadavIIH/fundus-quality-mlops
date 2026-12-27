@@ -154,7 +154,7 @@ def run_register(project: Project, config: Config) -> None:
     print(f"registered version {version}, not live yet. The service reads {folder}")
 
 
-def run_check(project: Project, originals: Path, url: str) -> None:
+def run_check(project: Project, originals: Path, url: str, container: str) -> None:
     """Send every old_validation original to the running service, one at a time."""
     source = project.source()
     version = json.loads(urllib.request.urlopen(f"{url}/health").read())["model_version"]
@@ -176,6 +176,8 @@ def run_check(project: Project, originals: Path, url: str) -> None:
     own_grades = [GRADES[code] for code in called(given, about.reject_cutoff)]
     if own_grades != [a["grade"] for a in answers if "grade" in a]:
         raise RuntimeError("the service gives grades that do not follow from its probabilities")
+    timed = milliseconds[WARM_UP : WARM_UP + TIMED]
+    p95, memory = float(np.quantile(timed, 0.95)), container_facts(container)
     write_report(
         project.repo / REPORT,
         {
@@ -186,8 +188,17 @@ def run_check(project: Project, originals: Path, url: str) -> None:
             "onnx_file_sha256": sha256((folder / MODEL).read_bytes()),
             "service_against_pytorch": {**asdict(found), "passes": found.passes},
             "photos_refused": int((~graded).sum()),
-            # Not the approved measurement, which is in Docker. See docs/PHASE_3_PLAN.md.
-            "laptop_without_docker": latency(milliseconds),
+            "requests_timed": len(timed),
+            "latency_ms": {
+                "p50": round(float(np.median(timed)), 1),
+                "p95": round(p95, 1),
+                "slowest": round(max(timed), 1),
+                "meets_target": p95 <= TARGET_P95_MS,
+            },
+            "container": {
+                **memory,
+                "meets_target": memory["peak_memory_mb"] <= TARGET_MEMORY_MB,
+            },
         },
     )
     if not found.passes:
@@ -195,17 +206,6 @@ def run_check(project: Project, originals: Path, url: str) -> None:
     mlflow.set_tracking_uri(f"sqlite:///{(project.work / 'mlflow.db').as_posix()}")
     mlflow.MlflowClient().set_registered_model_alias(REGISTERED, LIVE, version)
     print(f"version {version} now has the alias {LIVE}")
-
-
-def latency(milliseconds: list[float]) -> dict[str, Any]:
-    """The time for one photo at a time, after the first few."""
-    timed = milliseconds[WARM_UP : WARM_UP + TIMED]
-    return {
-        "requests_timed": len(timed),
-        "p50_ms": round(float(np.median(timed)), 1),
-        "p95_ms": round(float(np.quantile(timed, 0.95)), 1),
-        "slowest_ms": round(max(timed), 1),
-    }
 
 
 def send(url: str, photo: bytes) -> dict[str, Any]:

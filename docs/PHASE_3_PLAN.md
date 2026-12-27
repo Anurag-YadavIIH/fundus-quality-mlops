@@ -1,6 +1,6 @@
 # Phase 3 plan: registry and service
 
-State: **approved** by Anurag on 2026-12-27, before any phase 3 code was written. Kept as it was approved, with one change at the end.
+State: **approved** by Anurag on 2026-12-27, before any phase 3 code was written. Kept as it was approved.
 
 ## The goal
 
@@ -133,10 +133,3 @@ Not in this phase: any cloud, login, dashboards, drift checks, and the new group
 - FastAPI in containers: https://fastapi.tiangolo.com/deployment/docker/
 - uv in Docker: https://docs.astral.sh/uv/guides/integration/docker/
 - Docker memory limits: https://docs.docker.com/engine/containers/resource_constraints/
-
-## Changed on 2026-12-27, before any time or memory was measured
-
-Anurag's laptop has no room for Docker, so nothing in Docker runs there. The checks are split:
-
-- **On the laptop, without Docker:** the running service against PyTorch, on the 971 real photos. The rule is the same. Its speed there is reported too, but it is not the measurement that the target is about.
-- **On a GitHub machine, in Docker:** p95 latency and peak memory, with the same targets, the same limit of 2 CPUs and the same number of requests. It uses drawn photos and a random network of the same size, because the real ones may not leave the laptop. The time does not depend on what the weights are. Three of four photos have the median size of the real ones and one has the largest size.
