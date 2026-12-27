@@ -82,3 +82,5 @@ What to keep in mind:
 - **A small budget did not help.** With 100 or 200 labels there was no clear change on the new group.
 - **A new cut-off alone is not a safe fix.** It helped on the new group, but Reject sensitivity on the old groups fell to 0.816, under the floor.
 - **The 200-label model fell just under the floor** on the old groups, with 0.846.
+
+**The drift limits of version 3** (`reports/drift_v3.json`) were set once, by the rule above. They miss the 5% false alarm rule as well: PSI 16.0% (2.3% to 29.7%) and KS 6.1% (1.0% to 11.3%). A full change to the new group is noticed after a median of 48 photos (PSI) and 68 (KS), almost the same as for version 2. So the watch did not get better or worse. The score of version 3 on `new_label_pool` in that report is not a test, because it trained on many of those photos.

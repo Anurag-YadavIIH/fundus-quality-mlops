@@ -1,0 +1,336 @@
+{
+  "commit": "f96734617d952a0006e939c018b92d63270fd742",
+  "sets_sha256": "b4bc3b3aed9ac5712de269f1fc68bc66cc4c20833d2a94aaabc4b2df4eadf93c",
+  "labels_sha256": "34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480",
+  "settings_sha256": "d5cd8d52ae83d1d4cdf4a0acdc61e3de8849347118cb76a1f852a7ebcc9117fc",
+  "prepared": "prepared_v1_512px_q95",
+  "model_version": "3",
+  "model_sha256": "dc86bf69832e3fed42e60ca14cd1e5eedf5ebbef14bc6e72527456bd633f265f",
+  "window": 200,
+  "judged_every": 50,
+  "thresholds": {
+    "psi": {
+      "log_laplacian": 0.1890976811638368,
+      "log_tenengrad": 0.1954000300355355,
+      "vessel_contrast": 0.18763438613188393,
+      "brightness": 0.26439107128883615,
+      "dark_share": 0.1909959001951379,
+      "bright_share": 0.10330644355140604,
+      "uneven_light": 0.16448427489288958,
+      "contrast": 0.18031411526005806,
+      "visible_area": 0.18102745529522218,
+      "field_found": 0.003110830528137068,
+      "confidence": 0.15664319513304664,
+      "grade": 0.07905999962075676
+    },
+    "ks": {
+      "log_laplacian": 0.14979381443298967,
+      "log_tenengrad": 0.15000000000000002,
+      "vessel_contrast": 0.15417525773195873,
+      "brightness": 0.16072164948453604,
+      "dark_share": 0.15061855670103097,
+      "bright_share": 0.13268041237113404,
+      "uneven_light": 0.1517525773195877,
+      "contrast": 0.17335051546391755,
+      "visible_area": 0.14850515463917524,
+      "field_found": 0.0,
+      "confidence": 0.15891752577319584
+    }
+  },
+  "normal_windows": {
+    "psi": {
+      "false_alarm_rate": 0.1598,
+      "interval": [
+        0.022856887091902228,
+        0.29674311290809774
+      ],
+      "passes": false,
+      "each_signal": {
+        "log_laplacian": 0.0058,
+        "log_tenengrad": 0.0064,
+        "vessel_contrast": 0.0194,
+        "brightness": 0.0008,
+        "dark_share": 0.0014,
+        "bright_share": 0.0106,
+        "uneven_light": 0.0086,
+        "contrast": 0.003,
+        "visible_area": 0.0946,
+        "field_found": 0.0,
+        "confidence": 0.0226,
+        "grade": 0.0026
+      }
+    },
+    "ks": {
+      "false_alarm_rate": 0.0614,
+      "interval": [
+        0.01029257624336756,
+        0.11250742375663245
+      ],
+      "passes": false,
+      "each_signal": {
+        "log_laplacian": 0.0042,
+        "log_tenengrad": 0.0034,
+        "vessel_contrast": 0.0066,
+        "brightness": 0.004,
+        "dark_share": 0.012,
+        "bright_share": 0.0162,
+        "uneven_light": 0.0058,
+        "contrast": 0.003,
+        "visible_area": 0.0104,
+        "field_found": 0.0,
+        "confidence": 0.0044
+      }
+    }
+  },
+  "after_the_change": {
+    "only_normal_photos": {
+      "psi": {
+        "median_photos": 478,
+        "p95_photos": null,
+        "alert_within": {
+          "50": 0.155,
+          "100": 0.203,
+          "200": 0.291,
+          "500": 0.511,
+          "1000": 0.7325
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.02,
+          "log_tenengrad": 0.025,
+          "vessel_contrast": 0.099,
+          "brightness": 0.004,
+          "dark_share": 0.012,
+          "bright_share": 0.076,
+          "uneven_light": 0.061,
+          "contrast": 0.025,
+          "visible_area": 0.54,
+          "confidence": 0.159,
+          "grade": 0.014
+        }
+      },
+      "ks": {
+        "median_photos": null,
+        "p95_photos": null,
+        "alert_within": {
+          "50": 0.0525,
+          "100": 0.068,
+          "200": 0.092,
+          "500": 0.1645,
+          "1000": 0.2915
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.036,
+          "log_tenengrad": 0.034,
+          "vessel_contrast": 0.115,
+          "brightness": 0.034,
+          "dark_share": 0.216,
+          "bright_share": 0.36,
+          "uneven_light": 0.081,
+          "contrast": 0.043,
+          "visible_area": 0.113,
+          "confidence": 0.029
+        }
+      }
+    },
+    "all_photos_from_the_new_group": {
+      "psi": {
+        "median_photos": 48,
+        "p95_photos": 78,
+        "alert_within": {
+          "50": 0.5395,
+          "100": 1.0,
+          "200": 1.0,
+          "500": 1.0,
+          "1000": 1.0
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.014,
+          "log_tenengrad": 0.002,
+          "vessel_contrast": 0.011,
+          "brightness": 0.007,
+          "dark_share": 0.025,
+          "bright_share": 0.009,
+          "uneven_light": 0.085,
+          "contrast": 0.004,
+          "visible_area": 0.975,
+          "confidence": 0.017,
+          "grade": 0.006
+        }
+      },
+      "ks": {
+        "median_photos": 68,
+        "p95_photos": 100,
+        "alert_within": {
+          "50": 0.214,
+          "100": 0.956,
+          "200": 1.0,
+          "500": 1.0,
+          "1000": 1.0
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.1,
+          "log_tenengrad": 0.007,
+          "vessel_contrast": 0.085,
+          "brightness": 0.494,
+          "dark_share": 0.152,
+          "bright_share": 0.024,
+          "uneven_light": 0.376,
+          "visible_area": 0.856,
+          "confidence": 0.002
+        }
+      }
+    },
+    "a_quarter_from_the_new_group": {
+      "psi": {
+        "median_photos": 127,
+        "p95_photos": 196,
+        "alert_within": {
+          "50": 0.138,
+          "100": 0.33,
+          "200": 0.963,
+          "500": 1.0,
+          "1000": 1.0
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.005,
+          "log_tenengrad": 0.003,
+          "vessel_contrast": 0.021,
+          "brightness": 0.001,
+          "dark_share": 0.007,
+          "bright_share": 0.016,
+          "uneven_light": 0.027,
+          "contrast": 0.004,
+          "visible_area": 0.929,
+          "confidence": 0.028,
+          "grade": 0.006
+        }
+      },
+      "ks": {
+        "median_photos": 204,
+        "p95_photos": 479,
+        "alert_within": {
+          "50": 0.049,
+          "100": 0.0985,
+          "200": 0.473,
+          "500": 0.9565,
+          "1000": 0.9985
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.032,
+          "log_tenengrad": 0.007,
+          "vessel_contrast": 0.048,
+          "brightness": 0.14,
+          "dark_share": 0.113,
+          "bright_share": 0.045,
+          "uneven_light": 0.182,
+          "contrast": 0.003,
+          "visible_area": 0.603,
+          "confidence": 0.003
+        }
+      }
+    },
+    "new_group_with_the_old_share_of_grades": {
+      "psi": {
+        "median_photos": 45,
+        "p95_photos": 75,
+        "alert_within": {
+          "50": 0.613,
+          "100": 1.0,
+          "200": 1.0,
+          "500": 1.0,
+          "1000": 1.0
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.026,
+          "log_tenengrad": 0.002,
+          "vessel_contrast": 0.017,
+          "brightness": 0.004,
+          "dark_share": 0.016,
+          "bright_share": 0.011,
+          "uneven_light": 0.049,
+          "contrast": 0.002,
+          "visible_area": 0.973,
+          "confidence": 0.019,
+          "grade": 0.003
+        }
+      },
+      "ks": {
+        "median_photos": 68,
+        "p95_photos": 98,
+        "alert_within": {
+          "50": 0.2275,
+          "100": 0.963,
+          "200": 1.0,
+          "500": 1.0,
+          "1000": 1.0
+        },
+        "signals_over_at_the_first_alert": {
+          "log_laplacian": 0.236,
+          "log_tenengrad": 0.011,
+          "vessel_contrast": 0.025,
+          "brightness": 0.469,
+          "dark_share": 0.267,
+          "bright_share": 0.048,
+          "uneven_light": 0.299,
+          "contrast": 0.001,
+          "visible_area": 0.866,
+          "confidence": 0.004
+        }
+      }
+    }
+  },
+  "how_the_model_does": {
+    "old_validation": {
+      "photos": 970,
+      "patient_units": 667,
+      "refused": 1,
+      "macro_f1": 0.8866693579915251,
+      "reject_sensitivity": 0.9084967320261438,
+      "accuracy": 0.9309278350515464,
+      "share_of_each_grade": [
+        662,
+        155,
+        153
+      ]
+    },
+    "old_replay_threshold": {
+      "photos": 725,
+      "patient_units": 501,
+      "refused": 3,
+      "macro_f1": 0.89636502329545,
+      "reject_sensitivity": 0.8636363636363636,
+      "accuracy": 0.9393103448275862,
+      "share_of_each_grade": [
+        494,
+        121,
+        110
+      ]
+    },
+    "old_replay_check": {
+      "photos": 727,
+      "patient_units": 502,
+      "refused": 1,
+      "macro_f1": 0.8775959053679475,
+      "reject_sensitivity": 0.8715596330275229,
+      "accuracy": 0.9298486932599724,
+      "share_of_each_grade": [
+        497,
+        121,
+        109
+      ]
+    },
+    "new_label_pool": {
+      "photos": 1380,
+      "patient_units": 954,
+      "refused": 17,
+      "macro_f1": 0.9349326493227118,
+      "reject_sensitivity": 0.9451697127937336,
+      "accuracy": 0.9644927536231884,
+      "share_of_each_grade": [
+        842,
+        155,
+        383
+      ]
+    }
+  }
+}
