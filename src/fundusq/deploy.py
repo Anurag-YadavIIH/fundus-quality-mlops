@@ -60,6 +60,7 @@ def to_onnx(network: nn.Module, size: int) -> bytes:
         input_names=["photo"],
         output_names=["probabilities"],
         dynamo=True,
+        verbose=False,
     )
     assert program is not None
     data: bytes = program.model_proto.SerializeToString()

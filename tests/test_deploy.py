@@ -1,4 +1,8 @@
+import io
+import sys
+
 import numpy as np
+import pytest
 import torch
 
 from fundusq.deploy import compare, to_onnx
@@ -31,3 +35,11 @@ def test_only_a_photo_on_the_line_may_change_its_grade() -> None:
     assert not found.passes
     small = reference + np.array([[0, 0, 0], [0.0002, -0.0002, 0]])
     assert not compare(reference, small, cutoff=0.3).passes
+
+
+def test_the_export_works_when_windows_output_goes_to_a_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The exporter prints emoji, which stopped the first real run."""
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="cp1252"))
+    assert to_onnx(make_model(None), 64)
