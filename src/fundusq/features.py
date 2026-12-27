@@ -10,18 +10,32 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
-import pandas as pd
 
-from fundusq.duplicates import read_prepared
 from fundusq.prepare import Image, away_from_edge, field_mask
+
+if TYPE_CHECKING:
+    import pandas as pd  # the service uses `measure` and has no pandas
 
 EDGE = 21  # pixels of a 512 px photo. The field edge is sharp in blurred photos too.
 DARK, BRIGHT = 20, 235
 TILES = 8
 WORKERS = 4
+FEATURES = (
+    "log_laplacian",
+    "log_tenengrad",
+    "vessel_contrast",
+    "brightness",
+    "dark_share",
+    "bright_share",
+    "uneven_light",
+    "contrast",
+    "visible_area",
+    "field_found",
+)
 
 
 def measure(image: Image) -> dict[str, float]:
@@ -65,6 +79,10 @@ def _uneven_light(green: np.ndarray, field: np.ndarray) -> float:
 
 def measure_all(image_ids: list[str], prepared: Path) -> pd.DataFrame:
     """One row per photo, in the order given."""
+    import pandas as pd
+
+    from fundusq.duplicates import read_prepared
+
     with ThreadPoolExecutor(WORKERS) as pool:
         rows = list(pool.map(lambda name: measure(read_prepared(prepared, name)), image_ids))
     return pd.DataFrame(rows, index=pd.Index(image_ids, name="image_id"))
