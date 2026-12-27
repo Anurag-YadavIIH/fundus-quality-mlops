@@ -65,6 +65,8 @@ The `quality` job prints every reason after `BLOCKED:`. It runs before anything 
 | no service check for this model file | `fundusq check` was not run for this version, or the file changed |
 | the service does not agree with the original model | Look at `reports/service_vN.json` |
 | no gate result approves these weights | This model did not pass the promotion rule |
+| the cut-off is not the approved one | The service was checked with another Reject cut-off than the one that passed the gate |
+| a file is not the approved file | The bucket holds another `model.onnx`, `model.json` or `drift.json` than the one that was checked. This one stops in the `release` job, before the image is built |
 | Reject sensitivity is under 0.85 | The safety floor. There is no way round it |
 
 Do not edit a report to get past this. Fix the model, or release another version.

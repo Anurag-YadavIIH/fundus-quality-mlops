@@ -19,6 +19,7 @@ import pandas as pd
 import torch
 from torch import Tensor, nn
 
+from fundusq import retrain
 from fundusq.client import send
 from fundusq.config import Config
 from fundusq.duplicates import read_prepared
@@ -91,9 +92,9 @@ def compare(reference: Numbers, given: Numbers, cutoff: float) -> Agreement:
     )
 
 
-def run_register(project: Project, config: Config) -> None:
-    """Export the model that ships, check it, and add it to the registry without an alias."""
-    source = project.source()
+def _winner(project: Project) -> dict[str, Any]:
+    """The model that won the last gate: its kind, file, hash and cut-off."""
+    retrained = project.repo / retrain.RESULTS
     results = json.loads((project.repo / RESULTS).read_text())
     frozen_file = (project.repo / FROZEN).read_bytes()
     if results["frozen_sha256"] != sha256(frozen_file):
@@ -101,9 +102,25 @@ def run_register(project: Project, config: Config) -> None:
     if results["ships"] != "network":
         raise NotImplementedError(f"only the network can be served, not: {results['ships']}")
     frozen = json.loads(frozen_file)
-    check_frozen(frozen, load_models(project), project)
-    kept = frozen["models"]["network"]
+    kept: dict[str, Any] = frozen["models"]["network"]
+    if not retrained.exists():
+        check_frozen(frozen, load_models(project), project)
+        return kept
 
+    promotion = json.loads(retrained.read_text())
+    labels = promotion["promoted_labels"]
+    if labels is None:
+        raise RuntimeError(f"nothing was promoted. See {retrain.RESULTS}.")
+    row = next(one for one in promotion["candidates"] if one["labels"] == labels)
+    if sha256((project.work / row["file"]).read_bytes()) != row["sha256"]:
+        raise RuntimeError(f"changed since the freeze: {row['file']}")
+    return {**row, "kind": f"{kept['kind']}_{labels}_new_labels"}
+
+
+def run_register(project: Project, config: Config) -> None:
+    """Export the model that ships, check it, and add it to the registry without an alias."""
+    source = project.source()
+    kept = _winner(project)
     plan = Plan(**json.loads((project.work / CHOSEN_NETWORK).read_text())["plan"])
     cpu = torch.device("cpu")
     network = load_trained(project.work / kept["file"], cpu)

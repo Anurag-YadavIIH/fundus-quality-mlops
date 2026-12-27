@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -5,7 +7,15 @@ import pytest
 from fundusq import replay
 from fundusq.drift import MEASURES, SIGNALS, WINDOW, Reference, set_thresholds
 from fundusq.open_sets import load_replay
-from fundusq.replay import Scored, by_grade, by_patient, delays, false_alarms, measure_windows
+from fundusq.replay import (
+    Scored,
+    by_grade,
+    by_patient,
+    delays,
+    false_alarms,
+    measure_windows,
+    report_path,
+)
 
 
 def scored(seed: int, shift: float = 0) -> Scored:
@@ -61,3 +71,16 @@ def test_the_gate_and_locked_sets_stay_closed(tmp_path: object) -> None:
     for name in ("old_gate", "new_gate", "old_locked_test", "new_locked_test"):
         with pytest.raises(PermissionError):
             load_replay(tmp_path, pd.DataFrame(), name)  # type: ignore[arg-type]
+
+
+def test_the_limits_are_set_once_for_each_version(tmp_path: Path) -> None:
+    (tmp_path / "reports").mkdir()
+    assert report_path(tmp_path, "2") == tmp_path / "reports/phase5_drift.json"
+    (tmp_path / "reports/phase5_drift.json").write_text('{"model_version": "2"}')
+    with pytest.raises(RuntimeError, match="set once"):
+        report_path(tmp_path, "2")
+    later = report_path(tmp_path, "3")
+    assert later == tmp_path / "reports/drift_v3.json"
+    later.write_text("{}")
+    with pytest.raises(RuntimeError, match="set once"):
+        report_path(tmp_path, "3")

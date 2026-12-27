@@ -45,6 +45,16 @@ Looking at five models on the same gates makes a lucky pass more likely. The loc
 - The live network with only a new cut-off, chosen with all the revealed labels. It is the cheapest fix, so it should be known how far it gets. It is not a candidate.
 - Scores before and after on both gates, with intervals.
 
+## Drift limits for a promoted model
+
+Written on 2026-12-27, while the candidates were training and before any gate was opened.
+
+Two of the watched signals, the confidence and the grade, come from the model. So a promoted model needs its own limits. They are set once, by the same rule and with the same photos as for version 2: the reference is `old_validation` and the limits come from `old_replay_threshold`. The result goes to `reports/drift_v3.json`.
+
+- The watch still asks "is this different from the old groups?". So it will keep alerting on the new group after the promotion, although the model has learned it. Moving the reference to a mix of both groups is a later step: it needs a rule for the mix, and fresh photos to test it.
+- `old_replay_check` has been used before. The false alarm rate is reported again, but it is not a fresh test.
+- The limits are not changed because of what this run finds.
+
 ## What needs Anurag's yes
 
 The retraining request, which also opens `new_gate` for the first time and `old_gate` for the second.

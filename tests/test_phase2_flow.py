@@ -264,3 +264,16 @@ def test_retraining_waits_for_a_yes_and_the_gates_open_once(
     for name in ("retrain", "promote"):
         with pytest.raises(RuntimeError, match="opened"):
             step(project, name)
+
+    # Nothing goes to the registry unless a candidate was promoted, and then only that one.
+    path = repo / "reports/phase6_results.json"
+    path.write_text(json.dumps({**results, "promoted_labels": None}))
+    commit(repo)
+    with pytest.raises(RuntimeError, match="nothing was promoted"):
+        step(project, "register")
+    path.write_text(json.dumps({**results, "promoted_labels": 4}))
+    commit(repo)
+    step(project, "register")
+    tags = mlflow.MlflowClient().get_model_version(deploy.REGISTERED, "1").tags
+    assert tags["weights_sha256"] == results["candidates"][0]["sha256"]
+    assert float(tags["reject_cutoff"]) == results["candidates"][0]["reject_cutoff"]

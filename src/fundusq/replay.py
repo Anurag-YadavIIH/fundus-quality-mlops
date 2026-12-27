@@ -223,10 +223,19 @@ def _harm(photos: Scored) -> dict[str, Any]:
     }
 
 
+def report_path(repo: Path, version: str) -> Path:
+    """Phase 5 used the first live model. A later one gets its own report."""
+    path = repo / REPORT
+    if path.exists() and json.loads(path.read_text())["model_version"] != version:
+        path = repo / f"reports/drift_v{version}.json"
+    if path.exists():
+        raise RuntimeError(f"the thresholds are set once. See {path.name}.")
+    return path
+
+
 def run_replay(project: Project, originals: Path, version: str) -> None:
     source = project.source()
-    if (project.repo / REPORT).exists():
-        raise RuntimeError(f"the thresholds are set once. See {REPORT}.")
+    path = report_path(project.repo, version)
     cv2.setNumThreads(1)
     folder = project.work / "served" / version
     grader = Grader(folder, threads=1)
@@ -266,11 +275,11 @@ def run_replay(project: Project, originals: Path, version: str) -> None:
         },
         "how_the_model_does": {name: _harm(scored[name]) for name in SETS},
     }
-    write_report(project.repo / REPORT, report)
+    write_report(path, report)
     drift = {
         "reference": reference.rows.tolist(),
         "thresholds": {name: thresholds[name].tolist() for name in MEASURES},
-        "report_sha256": sha256((project.repo / REPORT).read_bytes()),
+        "report_sha256": sha256(path.read_bytes()),
     }
     write_bytes(folder / DRIFT, json.dumps(drift).encode())
-    print(f"wrote {REPORT} and the thresholds that the service reads")
+    print(f"wrote {path.name} and the thresholds that the service reads")
