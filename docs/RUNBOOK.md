@@ -26,15 +26,19 @@ A `4xx` answer is not a failure. The service refused a file that is too large, d
 
 ## Roll back on AWS
 
-A release job that fails its live check rolls back by itself. By hand, move `live` to the version before:
+A release job that fails its live check rolls back by itself. By hand, move `live` to the last release that worked.
+
+**Do not just subtract one.** Broken releases have numbers too. Release 3 was broken on purpose for the drill, so from release 4 go back to release 2. The last successful release log says it: the number after "live is release".
+
+Point `next` at that release first, and call `/health` on the `next` address. Then move `live`:
 
 ```bash
 aws lambda get-alias --function-name fundus-quality --name live --query FunctionVersion
-aws lambda list-versions-by-function --function-name fundus-quality --query "Versions[].Version"
+aws lambda update-alias --function-name fundus-quality --name next --function-version NUMBER
 aws lambda update-alias --function-name fundus-quality --name live --function-version NUMBER
 ```
 
-Then call `/health` on the `live` address and check the model version. Nothing is built again, so it takes seconds.
+After that, call `/health` on the `live` address and check the model version. Nothing is built again, so it takes seconds.
 
 ## Roll back on the laptop
 

@@ -21,6 +21,7 @@ from fundusq.retina import looks_like_a_retina
 MODEL, ABOUT, DRIFT = "model.onnx", "model.json", "drift.json"
 MAX_BYTES = 20_000_000
 MAX_PIXELS = 40_000_000
+MAX_SIDE = 8_000  # the photo is padded to a square, so a long, thin one needs far more memory
 
 
 @dataclass(frozen=True)
@@ -96,6 +97,8 @@ class Grader:
             raise RefusedError(422, "the photo is damaged or cut off")
         if size[0] * size[1] > MAX_PIXELS:
             raise RefusedError(413, f"the photo is over {MAX_PIXELS // 1_000_000} megapixels")
+        if max(size) > MAX_SIDE:
+            raise RefusedError(413, f"a side of the photo is over {MAX_SIDE:,} pixels")
         image = photo_file.decode(data)
         if image is None:
             raise RefusedError(422, "the photo is damaged or cut off")

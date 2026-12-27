@@ -246,6 +246,8 @@ def test_retraining_waits_for_a_yes_and_the_gates_open_once(
     path = repo / "reports/phase6_request.json"
     approved = {"approved_by": "a person", "approved_on": "2026-01-01"}
     path.write_text(json.dumps({**json.loads(path.read_text()), **approved}))
+    with pytest.raises(RuntimeError, match="already"):
+        step(project, "request")
     commit(repo)
     monkeypatch.setattr(retrain, "BUDGETS", (4, None))
     monkeypatch.setattr(retrain, "ONE_IN", 2)

@@ -71,6 +71,8 @@ def together(first: Photos, second: Photos) -> Photos:
 
 def run_request(project: Project) -> None:
     """Turn a drift alert into a request that a person must approve."""
+    if (project.repo / REQUEST).exists():
+        raise RuntimeError(f"there is already a request. See {REQUEST}.")
     drift = json.loads((project.repo / DRIFT_REPORT).read_text())
     changed = drift["after_the_change"]["all_photos_from_the_new_group"]
     noticed = {name: found["median_photos"] for name, found in changed.items()}

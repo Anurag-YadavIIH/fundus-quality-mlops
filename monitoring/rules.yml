@@ -16,8 +16,8 @@ groups:
         annotations:
           summary: "More than 1% of requests end in a server error"
       - alert: Slow
-        # Twice the measured p95 time of 0.372 seconds (reports/service_v2.json).
-        expr: histogram_quantile(0.95, sum by (le) (rate(fundusq_seconds_bucket[5m]))) > 0.743
+        # Twice the measured p95 time of 0.322 seconds (reports/service_v3.json).
+        expr: histogram_quantile(0.95, sum by (le) (rate(fundusq_seconds_bucket[5m]))) > 0.645
         for: 5m
         labels: { action: roll_back }
         annotations:

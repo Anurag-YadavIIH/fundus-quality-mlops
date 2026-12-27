@@ -7,6 +7,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 import torch
@@ -83,6 +84,14 @@ def test_a_huge_photo_is_refused_before_it_is_opened(
     monkeypatch.setattr(grader, "MAX_PIXELS", 1000)
     monkeypatch.setattr(photo_file, "decode", lambda data: pytest.fail("opened"))
     assert client.post("/grade", files={"photo": ("a.jpg", RETINA)}).status_code == 413
+
+
+def test_a_long_thin_picture_is_refused_before_it_is_padded(client: TestClient) -> None:
+    """It is padded to a square, so its area alone does not limit the memory."""
+    done, thin = cv2.imencode(".png", np.zeros((40, 1_000_000, 3), np.uint8))
+    assert done
+    files = {"photo": ("a.png", thin.tobytes())}
+    assert client.post("/grade", files=files).status_code == 413
 
 
 def test_a_request_must_state_its_length(client: TestClient) -> None:

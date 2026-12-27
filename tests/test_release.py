@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -85,13 +86,34 @@ def test_a_retrained_model_needs_every_promotion_rule(
     gate = {"reject_sensitivity": {"value": 0.9}}
     row = {
         "sha256": "new",
+        "labels": 800,
         "rule": {"a": True, "b": rule},
         "reject_cutoff": 0.3,
         "scores": {"old_gate": gate, "new_gate": gate},
     }
-    write(repo, "phase6_results.json", {"candidates": [row]})
+    write(repo, "phase6_results.json", {"candidates": [row], "promoted_labels": 800})
     change(repo, "service_v4.json", weights_sha256="new")
     assert bool(why_blocked({**RELEASE, "weights_sha256": "new"}, repo)) == blocked
+
+
+def test_a_retrained_model_that_did_not_win_is_blocked(repo: Path) -> None:
+    gates = {"old_gate": {"reject_sensitivity": {"value": 0.9}}}
+    row = {"sha256": "new", "labels": 800, "rule": {"a": True}, "scores": gates}
+    results = {"candidates": [{**row, "reject_cutoff": 0.3}], "promoted_labels": 400}
+    write(repo, "phase6_results.json", results)
+    change(repo, "service_v4.json", weights_sha256="new")
+    blocked = why_blocked({**RELEASE, "weights_sha256": "new"}, repo)
+    assert blocked == ["no gate result approves these weights"]
+
+
+def test_the_slow_alert_follows_the_version_that_is_live() -> None:
+    root = Path(__file__).parents[1]
+    live = json.loads((root / "releases/live.json").read_text())["model_version"]
+    check = json.loads((root / f"reports/service_v{live}.json").read_text())
+    rules = (root / "monitoring/rules.yml").read_text(encoding="utf-8")
+    found = re.search(r"fundusq_seconds_bucket\[5m\]\)\)\) > ([\d.]+)", rules)
+    assert found
+    assert float(found[1]) == pytest.approx(2 * check["latency_ms"]["p95"] / 1000, abs=0.001)
 
 
 def test_a_signed_photo_is_sent_as_plain_bytes(monkeypatch: pytest.MonkeyPatch) -> None:

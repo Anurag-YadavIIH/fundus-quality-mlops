@@ -64,8 +64,10 @@ def wrong_files(release: dict[str, Any], folder: Path, repo: Path) -> list[str]:
 
 def _approved(weights: str, repo: Path) -> tuple[float, float] | None:
     """The lowest Reject sensitivity on any gate and the cut-off, if these weights won one."""
-    for row in _read(repo / PHASE6).get("candidates", []):
-        if row["sha256"] == weights and all(row["rule"].values()):
+    promotion = _read(repo / PHASE6)
+    for row in promotion.get("candidates", []):
+        won = row["labels"] == promotion["promoted_labels"] and all(row["rule"].values())
+        if won and row["sha256"] == weights:
             gates = row["scores"].values()
             lowest = min(float(gate["reject_sensitivity"]["value"]) for gate in gates)
             return lowest, row["reject_cutoff"]
