@@ -6,6 +6,7 @@ from conftest import draw_retina, jpeg
 
 from fundusq import photos
 from fundusq.files import sha256
+from fundusq.photo_file import JPEG_END
 from fundusq.photos import process_all, process_photo
 
 
@@ -22,7 +23,7 @@ def test_records_original_size_and_hash(tmp_path: Path) -> None:
 def test_bad_files_get_a_status(tmp_path: Path) -> None:
     whole = jpeg(draw_retina(1))
     (tmp_path / "2_left.jpeg").write_bytes(whole[: len(whole) // 2])
-    (tmp_path / "3_left.jpeg").write_bytes(b"not a photo" + photos.JPEG_END)
+    (tmp_path / "3_left.jpeg").write_bytes(b"not a photo" + JPEG_END)
     found = [
         process_photo(name, tmp_path, tmp_path / "out", 512, 95).status
         for name in ("1_left", "2_left", "3_left")

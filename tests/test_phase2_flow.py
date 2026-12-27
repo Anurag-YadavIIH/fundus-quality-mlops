@@ -1,6 +1,8 @@
 """The phase 2 steps on drawn photos, on the CPU."""
 
 import json
+import threading
+import time
 from pathlib import Path
 
 import mlflow
@@ -8,11 +10,13 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
+import uvicorn
 from conftest import draw_retina, git, save_photo
 
-from fundusq import cli, phase2
+from fundusq import cli, deploy, phase2
 from fundusq.files import sha256
 from fundusq.photos import prepared_folder
+from fundusq.service import create_app
 from fundusq.tracking import EXPERIMENT
 
 CONFIG = Path(__file__).parents[1] / "configs/phase1.toml"
@@ -79,9 +83,9 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
-def step(project: Path, name: str) -> None:
+def step(project: Path, *name: str) -> None:
     base = ["--config", "phase1.toml", "--phase2", "phase2.toml", "--work", str(project / "work")]
-    cli.main([*base, name])
+    cli.main([*base, *name])
 
 
 def run_names() -> list[str]:
@@ -158,3 +162,58 @@ def test_the_gate_opens_once_and_only_for_frozen_models(project: Path) -> None:
     for name, reason in (("gate", "already opened"), ("freeze", "has been opened")):
         with pytest.raises(RuntimeError, match=reason):
             step(project, name)
+
+
+def test_a_model_goes_live_only_after_the_running_service_agrees(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, work = project / "repo", project / "work"
+    for name in ("simple", "network", "freeze"):
+        step(project, name)
+    commit(repo)
+    step(project, "gate")
+    results = repo / "reports/phase2_results.json"
+    ships = json.loads(results.read_text())
+    results.write_text(json.dumps({**ships, "ships": "simple"}))
+    commit(repo)
+    with pytest.raises(NotImplementedError, match="simple"):
+        step(project, "register")
+    results.write_text(json.dumps({**ships, "ships": "network"}))
+    commit(repo)
+    step(project, "register")
+
+    registry = mlflow.MlflowClient()
+    tags = registry.get_model_version(deploy.REGISTERED, "1").tags
+    kept = json.loads((repo / "reports/phase2_frozen.json").read_text())["models"]["network"]
+    assert tags["weights_sha256"] == kept["sha256"]
+    assert float(tags["reject_cutoff"]) == kept["reject_cutoff"]
+    assert registry.get_registered_model(deploy.REGISTERED).aliases == {}
+
+    server = uvicorn.Server(
+        uvicorn.Config(create_app(work / "served/1"), port=0, log_level="critical")
+    )
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.05)
+    port = server.servers[0].sockets[0].getsockname()[1]
+    monkeypatch.setattr(deploy, "container_facts", lambda name: {"peak_memory_mb": 1})
+    monkeypatch.setattr(deploy, "WARM_UP", 2)
+    check = ["check", "--originals", str(project), "--url", f"http://127.0.0.1:{port}"]
+    try:
+        with monkeypatch.context() as strict:
+            strict.setattr(deploy, "TOLERANCE", -1.0)
+            with pytest.raises(RuntimeError, match="does not go live"):
+                step(project, *check)
+        assert registry.get_registered_model(deploy.REGISTERED).aliases == {}
+        commit(repo)
+        step(project, *check)
+    finally:
+        server.should_exit = True
+        thread.join()
+    live = registry.get_model_version_by_alias(deploy.REGISTERED, deploy.LIVE)
+    assert str(live.version) == "1"
+    report = json.loads((repo / "reports/phase3_service.json").read_text())
+    assert report["service_against_pytorch"]["photos"] + report["photos_refused"] == 9
+    assert report["requests_timed"] == 7
+    assert "_left" not in json.dumps(report)

@@ -14,6 +14,7 @@ import numpy as np
 
 from fundusq.features import measure_all
 from fundusq.files import sha256, write_report
+from fundusq.grades import called
 from fundusq.network import Photos, Plan, load_trained, predict
 from fundusq.open_sets import load_gate
 from fundusq.phase2 import CHOSEN_NETWORK, SIMPLE_MODEL, Project, device, to_photos
@@ -21,7 +22,6 @@ from fundusq.scores import (
     GRADES,
     Answers,
     Numbers,
-    called,
     choose_cutoff,
     intervals,
     paired_difference,
@@ -102,7 +102,7 @@ def run_gate(project: Project) -> None:
         raise RuntimeError(f"the gate was already opened. See {RESULTS}.")
     frozen = json.loads((project.repo / FROZEN).read_text())
     models = load_models(project)
-    _check_frozen(frozen, models, project)
+    check_frozen(frozen, models, project)
 
     photos = to_photos(load_gate(project.sets_file, project.labels))
     answers = {
@@ -148,7 +148,7 @@ def choose_model(simple: dict[str, float], network: dict[str, float], low: float
     return "network" if network_passes and clearly_better else "simple"
 
 
-def _check_frozen(frozen: dict[str, Any], models: dict[str, Model], project: Project) -> None:
+def check_frozen(frozen: dict[str, Any], models: dict[str, Model], project: Project) -> None:
     changed = [name for name, value in project.hashes.items() if frozen[name] != value]
     for name, model in models.items():
         kept = frozen["models"][name]

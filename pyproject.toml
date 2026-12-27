@@ -3,12 +3,14 @@ name = "fundusq"
 version = "0.1.0"
 description = "Retinal image quality model run as a production service"
 requires-python = "==3.12.*"
+# Only what the service needs. The Docker image installs nothing else.
 dependencies = [
-    "mlflow==3.19.0",
+    "fastapi==0.168.5",
     "numpy==2.5.5",
+    "onnxruntime==1.32.0",
     "opencv-python-headless==5.1.0.95",
-    "pandas==3.1.2",
-    "scikit-learn==1.10.0",
+    "python-multipart==0.0.37",
+    "uvicorn==0.58.0",
 ]
 
 # Pick one: `uv sync --extra gpu` on the laptop, `uv sync --extra cpu` in CI.
@@ -18,7 +20,15 @@ cpu = ["torch==2.14.1", "torchvision==0.29.1"]
 gpu = ["torch==2.14.1", "torchvision==0.29.1"]
 
 [dependency-groups]
+train = [
+    "mlflow==3.19.0",
+    "onnx==1.24.0",
+    "onnxscript==0.7.2",
+    "pandas==3.1.2",
+    "scikit-learn==1.10.0",
+]
 dev = [
+    "httpx==0.29.0",
     "mypy==2.5.0",
     "pandas-stubs==3.1.2.261202",
     "pytest==9.2.0",
@@ -36,6 +46,7 @@ build-backend = "hatchling.build"
 packages = ["src/fundusq"]
 
 [tool.uv]
+default-groups = ["dev", "train"]
 conflicts = [[{ extra = "cpu" }, { extra = "gpu" }]]
 environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
 
@@ -72,7 +83,7 @@ files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
 # These packages ship no type information.
-module = ["joblib.*", "sklearn.*", "torchvision.*"]
+module = ["joblib.*", "onnxruntime.*", "sklearn.*", "torchvision.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

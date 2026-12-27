@@ -15,15 +15,13 @@ from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
 
-import cv2
-import numpy as np
 import pandas as pd
 
 from fundusq.files import sha256, write_bytes
+from fundusq.photo_file import decode, encode, is_cut_off
 from fundusq.prepare import prepare
 
 PART_SIZE = 250
-JPEG_END = b"\xff\xd9"
 # Raise this when prepare.py changes its output, so old copies are not reused.
 PREPARE_VERSION = 1
 
@@ -48,19 +46,14 @@ def process_photo(
         return PhotoRecord(image_id, "missing")
     data = source.read_bytes()
     digest = sha256(data)
-    # OpenCV fills the missing part of a cut-off JPEG with grey and does not fail.
-    if JPEG_END not in data[-4096:]:
+    if is_cut_off(data):
         return PhotoRecord(image_id, "truncated", sha256=digest)
-    image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    image = decode(data)
     if image is None:
         return PhotoRecord(image_id, "unreadable", sha256=digest)
-    pixels = image.astype(np.uint8)
-    height, width = pixels.shape[:2]
-    result = prepare(pixels, size)
-    done, encoded = cv2.imencode(".jpg", result.image, [cv2.IMWRITE_JPEG_QUALITY, quality])
-    if not done:
-        raise RuntimeError(f"could not encode {image_id}")
-    write_bytes(prepared / f"{image_id}.jpg", encoded.tobytes())
+    height, width = image.shape[:2]
+    result = prepare(image, size)
+    write_bytes(prepared / f"{image_id}.jpg", encode(result.image, quality))
     return PhotoRecord(image_id, "ok", width, height, digest, result.field_found, result.upsampled)
 
 

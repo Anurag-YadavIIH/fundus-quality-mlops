@@ -34,6 +34,20 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-26 | Add the linked patient unit to `sets.csv`. | Work it out again from the pairs file. | The pairs file is not in the repo and takes about half an hour to make. |
 | 2026-12-26 | MLflow on the laptop only, with its usage data switched off. | A server; plain files. | One person uses it. SQLite is its default store. |
 
+## Agreed with the phase 3 plan and after it
+
+| Date (UTC) | Decision | Options considered | Reason |
+|---|---|---|---|
+| 2026-12-27 | Keep the model in a mounted folder, outside the Docker image. | Put it in the image. | The photo terms do not mention sharing weights. A rollback changes only the folder. |
+| 2026-12-27 | Anurag asked for all remaining phases to be done without a stop at each plan. | One yes for each plan, as before. | Each plan and its rules are still written and committed before results are seen. Cloud steps, the locked test and going public still need their own yes. |
+
+## Made while building phase 3
+
+| Date (UTC) | Decision | Options considered | Reason |
+|---|---|---|---|
+| 2026-12-27 | Tell a retina from other pictures by its dark corners, its area and its colour. | Share of the lit part outside a circle; a trained model. | Ordinary pictures fill their corners. The circle test missed wide pictures. The limits refuse 5 of 4,368 `old_train` photos. |
+| 2026-12-27 | Give Docker 2 GB, above the 1 GB target. | A limit of 1 GB. | A limit at the target would force the number instead of measuring it. |
+
 ## Made while building phase 2
 
 Choices inside the approved plan, made before any real photo was used for training.

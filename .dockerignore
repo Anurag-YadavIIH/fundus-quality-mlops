@@ -1,0 +1,6 @@
+# Nothing enters the build unless it is named here.
+*
+!pyproject.toml
+!uv.lock
+!src
+**/__pycache__

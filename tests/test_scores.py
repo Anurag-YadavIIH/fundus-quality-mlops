@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 from sklearn.metrics import f1_score, recall_score
 
+from fundusq.grades import called
 from fundusq.scores import (
     Answers,
-    called,
     choose_cutoff,
     codes,
     intervals,

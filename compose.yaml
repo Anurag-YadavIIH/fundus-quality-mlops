@@ -1,0 +1,14 @@
+# Set FUNDUSQ_SERVED to the folder of one registered version, for example D:/fundusq_work/served/1
+services:
+  fundusq:
+    build: .
+    image: fundusq:local
+    container_name: fundusq
+    ports: ["127.0.0.1:8000:8000"] # this computer only, because there is no login
+    volumes: ["${FUNDUSQ_SERVED:?the folder of one registered version}:/model:ro"]
+    read_only: true
+    tmpfs: [/tmp] # an upload over 1 MB waits here, in memory
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 2g # above the 1 GB target, so that the target is measured and not forced

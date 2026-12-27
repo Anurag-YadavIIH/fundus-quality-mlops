@@ -9,15 +9,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from numpy.typing import NDArray
 
-from fundusq.labels import GRADES as GRADE_NAMES
+from fundusq.grades import GRADES as GRADES
+from fundusq.grades import REJECT, called
+from fundusq.grades import Codes as Codes
+from fundusq.grades import Numbers as Numbers
 
-GRADES = list(GRADE_NAMES.values())
-REJECT = GRADES.index("Reject")
 BINS = 10
-Numbers = NDArray[np.float64]
-Codes = NDArray[np.int64]
 Scores = dict[str, float]
 
 
@@ -33,14 +31,6 @@ class Answers:
 
 def codes(grades: list[str]) -> Codes:
     return np.array([GRADES.index(grade) for grade in grades], np.int64)
-
-
-def called(probabilities: Numbers, cutoff: float | None) -> Codes:
-    """The grade a model gives. Reject comes first, then the larger of Good and Usable."""
-    if cutoff is None:
-        return probabilities.argmax(axis=1)
-    rest = probabilities[:, :REJECT].argmax(axis=1)
-    return np.where(probabilities[:, REJECT] >= cutoff, REJECT, rest)
 
 
 def score(answers: Answers) -> Scores:

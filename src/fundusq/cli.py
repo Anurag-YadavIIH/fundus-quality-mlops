@@ -1,4 +1,7 @@
-"""Command line. Phase 1: photos, pairs, sets. Phase 2: simple, time, network, freeze, gate."""
+"""Command line. Phase 1: photos, pairs, sets. Phase 2: simple, time, network, freeze, gate.
+
+Phase 3: register, check.
+"""
 
 from __future__ import annotations
 
@@ -95,6 +98,11 @@ def main(argv: list[str] | None = None) -> None:
     steps.add_parser("network", help="train the network with every setting")
     steps.add_parser("freeze", help="choose the Reject cut-offs and lock both models")
     steps.add_parser("gate", help="score the locked models on old_gate, once")
+    steps.add_parser("register", help="export the model that ships, check it and register it")
+    check = steps.add_parser("check", help="check and time the running service, then mark it live")
+    check.add_argument("--originals", type=Path, required=True, help="EyePACS photos, read only")
+    check.add_argument("--url", default="http://127.0.0.1:8000")
+    check.add_argument("--container", default="fundusq", help="its name in Docker")
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -110,6 +118,14 @@ def main(argv: list[str] | None = None) -> None:
             from fundusq import gate, phase2
 
             project = phase2.open_project(config, args.phase2, args.work, Path.cwd())
+            if args.step in ("register", "check"):
+                from fundusq import deploy
+
+                if args.step == "register":
+                    deploy.run_register(project, config)
+                else:
+                    deploy.run_check(project, args.originals, args.url, args.container)
+                return
             {
                 "simple": phase2.run_simple,
                 "time": phase2.run_time,

@@ -10,8 +10,8 @@ import pandas as pd
 
 from fundusq.config import LabelSource
 from fundusq.files import sha256, write_bytes
+from fundusq.grades import GRADES
 
-GRADES = {0: "Good", 1: "Usable", 2: "Reject"}
 NAME_PATTERN = r"^(?P<image_id>(?P<patient_id>\d+)_(?P<eye>left|right))\.jpeg$"
 
 
@@ -45,10 +45,10 @@ def parse_labels(data: bytes) -> pd.DataFrame:
         raise ValueError(f"{len(bad)} file names have an unknown form: {bad[:5]}")
     if parts["image_id"].duplicated().any():
         raise ValueError("the same image is labelled twice")
-    unknown = sorted(set(raw["quality"]) - set(GRADES))
+    unknown = sorted(set(raw["quality"]) - set(range(len(GRADES))))
     if unknown:
         raise ValueError(f"unknown grades: {unknown}")
-    parts["grade"] = raw["quality"].map(GRADES)
+    parts["grade"] = raw["quality"].map(dict(enumerate(GRADES)))
     parts["patient_id"] = parts["patient_id"].astype(int)
     return parts.sort_values(["patient_id", "eye"], ignore_index=True)
 
