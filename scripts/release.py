@@ -61,11 +61,11 @@ def ask(url: str, path: str, photo: bytes | None = None) -> tuple[int, dict[str,
             (Path(folder) / "body").write_bytes(body)
             command += ["-H", f"Content-Type: {kind}", "--data-binary", f"@{folder}/body"]
         done = subprocess.run([*command, url.rstrip("/") + path], capture_output=True, text=True)
-    body, _, code = done.stdout.rpartition("\n")
+    text, _, code = done.stdout.rpartition("\n")
     try:
-        return int(code or 0), json.loads(body)
+        return int(code or 0), json.loads(text)
     except ValueError:
-        return int(code or 0), {"text": body[:200] or done.stderr[:200]}
+        return int(code or 0), {"text": text[:200] or done.stderr[:200]}
 
 
 def problem(alias: str, model_version: str) -> str | None:
