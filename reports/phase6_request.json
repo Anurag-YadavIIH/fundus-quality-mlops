@@ -60,6 +60,6 @@
     }
   },
   "asks_for": "labels from new_label_pool, training, and opening new_gate and old_gate",
-  "approved_by": null,
-  "approved_on": null
+  "approved_by": "Anurag Yadav",
+  "approved_on": "2026-12-27"
 }
