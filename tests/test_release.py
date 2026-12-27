@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from fundusq.files import sha256
-from fundusq.release import why_blocked
+from fundusq.release import why_blocked, wrong_files
 
 sys.path.append(str(Path(__file__).parents[1] / "scripts"))
 import release as release_job
@@ -23,7 +23,11 @@ def write(repo: Path, name: str, content: dict[str, Any]) -> None:
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
     """A repository where this release may go."""
-    write(tmp_path, "phase2_frozen.json", {"models": {"network": {"sha256": "weights"}}})
+    write(
+        tmp_path,
+        "phase2_frozen.json",
+        {"models": {"network": {"sha256": "weights", "reject_cutoff": 0.3}}},
+    )
     frozen = sha256((tmp_path / "reports/phase2_frozen.json").read_bytes())
     gate = {"reject_sensitivity": {"value": 0.88}}
     write(
@@ -31,7 +35,7 @@ def repo(tmp_path: Path) -> Path:
         "phase2_results.json",
         {"ships": "network", "frozen_sha256": frozen, "network": gate},
     )
-    service = {"model": {"sha256": "onnx"}, "weights_sha256": "weights"}
+    service = {"model": {"sha256": "onnx", "reject_cutoff": 0.3}, "weights_sha256": "weights"}
     write(tmp_path, "service_v4.json", {**service, "service_against_pytorch": {"passes": True}})
     return tmp_path
 
@@ -82,6 +86,7 @@ def test_a_retrained_model_needs_every_promotion_rule(
     row = {
         "sha256": "new",
         "rule": {"a": True, "b": rule},
+        "reject_cutoff": 0.3,
         "scores": {"old_gate": gate, "new_gate": gate},
     }
     write(repo, "phase6_results.json", {"candidates": [row]})
@@ -109,3 +114,52 @@ def test_a_signed_photo_is_sent_as_plain_bytes(monkeypatch: pytest.MonkeyPatch) 
     edge = next(p for p in seen["command"] if "boundary=" in p).split("boundary=")[1]
     assert seen["body"].endswith(f"--{edge}--\r\n".encode())
     assert "not-a-real-key" not in " ".join(seen["command"])
+
+
+def test_a_changed_cutoff_is_blocked(repo: Path) -> None:
+    """The cut-off decides how many Reject photos are caught, so it needs the gate too."""
+    service = json.loads((repo / "reports/service_v4.json").read_text())
+    change(repo, "service_v4.json", model={**service["model"], "reject_cutoff": 0.9})
+    assert why_blocked(RELEASE, repo) == ["the cut-off is not the approved one"]
+
+
+@pytest.mark.parametrize("changed", [None, "model.onnx", "model.json", "drift.json"])
+def test_the_downloaded_files_must_be_the_approved_ones(repo: Path, changed: str | None) -> None:
+    folder = repo / "model"
+    folder.mkdir()
+    about = json.loads((repo / "reports/service_v4.json").read_text())["model"]
+    about["sha256"] = sha256(b"onnx")
+    change(repo, "service_v4.json", model=about)
+    for name, data in {
+        "model.onnx": b"onnx",
+        "model.json": json.dumps(about).encode(),
+        "drift.json": b"limits",
+    }.items():
+        (folder / name).write_bytes(data)
+    if changed == "model.json":
+        (folder / changed).write_text(json.dumps({**about, "reject_cutoff": 0.9}))
+    elif changed:
+        (folder / changed).write_bytes(b"other")
+    release = {**RELEASE, "model_sha256": about["sha256"], "drift_sha256": sha256(b"limits")}
+    expected = [f"{changed} is not the approved file"] if changed else []
+    assert wrong_files(release, folder, repo) == expected
+
+
+def test_a_live_check_that_crashes_still_rolls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    moves: list[tuple[str, str]] = []
+
+    def aws(*args: str) -> dict[str, str]:
+        return {"FunctionVersion": "1", "Version": "2"}
+
+    def problem(alias: str, _: str) -> None:
+        if alias == "live":
+            raise RuntimeError("AWS did not answer")
+
+    monkeypatch.setattr(release_job, "aws", aws)
+    monkeypatch.setattr(release_job, "problem", problem)
+    monkeypatch.setattr(release_job, "point", lambda alias, version: moves.append((alias, version)))
+    monkeypatch.setattr(subprocess, "run", lambda *_, **__: None)
+    monkeypatch.setattr(sys, "argv", ["release.py", "image", "4"])
+    with pytest.raises(SystemExit):
+        release_job.main()
+    assert moves == [("next", "2"), ("live", "2"), ("live", "1")]

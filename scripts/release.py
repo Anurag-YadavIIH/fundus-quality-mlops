@@ -126,7 +126,11 @@ def main() -> None:
 
     point("live", new)
     say(f"release {new} is live")
-    if wrong := problem("live", model_version):
+    try:
+        wrong = problem("live", model_version)
+    except Exception as error:  # a check that cannot finish is a failed check
+        wrong = f"{type(error).__name__}: {error}"
+    if wrong:
         say(f"the live check failed. {wrong}")
         point("live", before)
         say(f"ROLLED BACK to release {before}")

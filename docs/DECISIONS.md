@@ -57,6 +57,8 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-27 | Remove everything and create it again before the first release. | Trust the script until the end. | A teardown that has never run is a guess. All 11 items went, and a separate check found nothing left. |
 | 2026-12-27 | Set up AWS with a short sign-in of the account owner. | A separate admin user. | No key is stored, and nothing more is left behind. The owner can do everything, so the release itself uses a role that can touch only this service. |
 | 2026-12-27 | Leave the drift thresholds as they are after the miss. | Raise them until the false alarms fit. | The rule was written first. Raising them now would only fit them to the test photos. |
+| 2026-12-27 | A release also checks the Reject cut-off and the drift limits, not only the model file. Found in the review before the first release. | Check the model file only. | The cut-off decides how many Reject photos are caught. A changed one would have passed unseen. |
+| 2026-12-27 | A live check that cannot finish counts as failed, and the release rolls back. Found in the same review. | Stop with an error. | Stopping there would leave an unchecked release live. |
 
 ## Made while building phase 2
 
