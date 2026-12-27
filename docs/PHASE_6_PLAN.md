@@ -58,3 +58,27 @@ Two of the watched signals, the confidence and the grade, come from the model. S
 ## What needs Anurag's yes
 
 The retraining request, which also opens `new_gate` for the first time and `old_gate` for the second.
+
+## What the gates showed, 2026-12-28
+
+Both gates were opened once, after Anurag approved the request and the five candidates were committed. `new_gate` has 699 photos of 481 patients. `old_gate` has 1456 photos of 998 patients. The source is `reports/phase6_results.json`. Changes are against the live model, with 95% intervals.
+
+| Model | New gate, macro F1 | Change | Old gate, macro F1 | Change | New gate, Reject sensitivity | Old gate, Reject sensitivity | Passes |
+|---|---|---|---|---|---|---|---|
+| Live, version 2 | 0.843 | | 0.888 | | 0.975 | 0.882 | |
+| 99 labels | 0.856 | +0.013 (-0.039 to 0.060) | 0.886 | -0.001 (-0.024 to 0.019) | 0.941 | 0.899 | No |
+| 200 labels | 0.851 | +0.008 (-0.034 to 0.051) | 0.878 | -0.010 (-0.029 to 0.008) | 0.961 | 0.846 | No |
+| 399 labels | 0.888 | +0.045 (0.004 to 0.088) | 0.884 | -0.004 (-0.022 to 0.014) | 0.926 | 0.851 | No |
+| 799 labels | 0.906 | +0.064 (0.021 to 0.104) | 0.888 | +0.000 (-0.013 to 0.013) | 0.951 | 0.877 | **Yes** |
+| 1397 labels | 0.877 | +0.035 (-0.010 to 0.079) | 0.891 | +0.003 (-0.017 to 0.024) | 0.926 | 0.851 | No |
+| Version 2 with a new cut-off | 0.876 | +0.033 (0.012 to 0.060) | 0.876 | -0.012 (-0.025 to 0.001) | 0.971 | 0.816 | Not a candidate |
+
+**The model with 799 new labels is promoted.** It is the only one of the five that passes all three rules. It grades the new group better and is the same on the old groups.
+
+What to keep in mind:
+
+- **This may partly be luck.** The model with all 1,397 labels scored lower on `new_gate` than the one with 799, and failed. More labels should not hurt. Each budget was trained once, with one seed, so the scores move by chance. Five tries at one gate also make a lucky pass more likely. The locked test gives the clean number.
+- **It catches slightly fewer Reject photos in the new group.** Sensitivity went from 0.975 to 0.951, a change of -0.025 (-0.048 to -0.005). It is still far over the floor of 0.85. The gain comes from Usable photos, which version 2 often called Reject.
+- **A small budget did not help.** With 100 or 200 labels there was no clear change on the new group.
+- **A new cut-off alone is not a safe fix.** It helped on the new group, but Reject sensitivity on the old groups fell to 0.816, under the floor.
+- **The 200-label model fell just under the floor** on the old groups, with 0.846.

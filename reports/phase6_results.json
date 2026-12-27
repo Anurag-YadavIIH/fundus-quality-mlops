@@ -1,0 +1,1311 @@
+{
+  "commit": "20f4a5466b4cbbb3924be1320aa2f68c399a38f7",
+  "frozen_sha256": "183e20d24450cd46bd293017f57b5a08e00fcadefccdf11aad1315ed872ddf4a",
+  "photos": {
+    "old_gate": 1456,
+    "new_gate": 699
+  },
+  "patient_units": {
+    "old_gate": 998,
+    "new_gate": 481
+  },
+  "promoted_labels": 799,
+  "live": {
+    "old_gate": {
+      "macro_f1": {
+        "value": 0.8876704937574503,
+        "interval": [
+          0.8638651739055562,
+          0.9100698696838516
+        ]
+      },
+      "reject_sensitivity": {
+        "value": 0.881578947368421,
+        "interval": [
+          0.8348613614023591,
+          0.9251977702553537
+        ]
+      },
+      "accuracy": {
+        "value": 0.9333791208791209,
+        "interval": [
+          0.9193435288816301,
+          0.9463098787884382
+        ]
+      },
+      "brier": {
+        "value": 0.10663769881016569,
+        "interval": [
+          0.08782540981113808,
+          0.12605067665180902
+        ]
+      },
+      "calibration_error": {
+        "value": 0.026157779580615173,
+        "interval": [
+          0.016457808300603807,
+          0.03945187521642761
+        ]
+      },
+      "true_grade_then_answer": {
+        "Good": {
+          "Good": 975,
+          "Usable": 17,
+          "Reject": 0
+        },
+        "Usable": {
+          "Good": 32,
+          "Usable": 183,
+          "Reject": 21
+        },
+        "Reject": {
+          "Good": 3,
+          "Usable": 24,
+          "Reject": 201
+        }
+      }
+    },
+    "new_gate": {
+      "macro_f1": {
+        "value": 0.8427072872020873,
+        "interval": [
+          0.8030265895414748,
+          0.8783343244781145
+        ]
+      },
+      "reject_sensitivity": {
+        "value": 0.9754901960784313,
+        "interval": [
+          0.9509109755275399,
+          0.9948460216759186
+        ]
+      },
+      "accuracy": {
+        "value": 0.9256080114449213,
+        "interval": [
+          0.90363043085085,
+          0.9454564499746063
+        ]
+      },
+      "brier": {
+        "value": 0.10478511121050299,
+        "interval": [
+          0.08147586090116213,
+          0.13223110327515736
+        ]
+      },
+      "calibration_error": {
+        "value": 0.022135864273195537,
+        "interval": [
+          0.014329922646936886,
+          0.04075489790032181
+        ]
+      },
+      "true_grade_then_answer": {
+        "Good": {
+          "Good": 407,
+          "Usable": 7,
+          "Reject": 2
+        },
+        "Usable": {
+          "Good": 17,
+          "Usable": 41,
+          "Reject": 21
+        },
+        "Reject": {
+          "Good": 1,
+          "Usable": 4,
+          "Reject": 199
+        }
+      }
+    }
+  },
+  "candidates": [
+    {
+      "labels": 99,
+      "labels_for_choosing": 21,
+      "file": "models/resnet18_384px_rate0.0003_seed1_eb72ead8954c/best.pt",
+      "sha256": "cc0305c2dbbfeed4aba68c239b39b0e0de6a425137565332c6d2af800c3dc6bc",
+      "best_epoch": 6,
+      "reject_cutoff": 0.25194205107523915,
+      "scores": {
+        "old_gate": {
+          "macro_f1": {
+            "value": 0.8863035514517072,
+            "interval": [
+              0.8634785643007246,
+              0.9073745689420911
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.8991228070175439,
+            "interval": [
+              0.8577976554536187,
+              0.9369378832614127
+            ]
+          },
+          "accuracy": {
+            "value": 0.9326923076923077,
+            "interval": [
+              0.9191772065018793,
+              0.9453300263423763
+            ]
+          },
+          "brier": {
+            "value": 0.10031506088472784,
+            "interval": [
+              0.08346827149527647,
+              0.11730218727536858
+            ]
+          },
+          "calibration_error": {
+            "value": 0.007602566172852953,
+            "interval": [
+              0.006233708431763229,
+              0.02204286405178874
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 967,
+              "Usable": 24,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 20,
+              "Usable": 186,
+              "Reject": 30
+            },
+            "Reject": {
+              "Good": 4,
+              "Usable": 19,
+              "Reject": 205
+            }
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.8557040678718356,
+            "interval": [
+              0.813492895811403,
+              0.8931126110918551
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.9411764705882353,
+            "interval": [
+              0.9004969229680979,
+              0.9751243781094527
+            ]
+          },
+          "accuracy": {
+            "value": 0.9298998569384835,
+            "interval": [
+              0.9076917613636364,
+              0.9498567335243553
+            ]
+          },
+          "brier": {
+            "value": 0.11635989564413976,
+            "interval": [
+              0.090221587227181,
+              0.1444817672720146
+            ]
+          },
+          "calibration_error": {
+            "value": 0.028052225489863046,
+            "interval": [
+              0.018104583952914154,
+              0.04836352673143204
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 413,
+              "Usable": 2,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 17,
+              "Usable": 45,
+              "Reject": 17
+            },
+            "Reject": {
+              "Good": 3,
+              "Usable": 9,
+              "Reject": 192
+            }
+          }
+        }
+      },
+      "change": {
+        "old_gate": {
+          "macro_f1": {
+            "value": -0.0013669423057430796,
+            "interval": [
+              -0.023681769528254487,
+              0.018951284348767607
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.01754385964912286,
+            "interval": [
+              -0.02120025792188646,
+              0.0569953867830197
+            ]
+          },
+          "accuracy": {
+            "value": -0.0006868131868131844,
+            "interval": [
+              -0.012969504746451832,
+              0.011588473009203869
+            ]
+          },
+          "brier": {
+            "value": -0.006322637925437843,
+            "interval": [
+              -0.02063630661317667,
+              0.0073473130941779105
+            ]
+          },
+          "calibration_error": {
+            "value": -0.01855521340776222,
+            "interval": [
+              -0.027657599301066916,
+              -0.00020212870140403984
+            ]
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.012996780669748298,
+            "interval": [
+              -0.03867703386263869,
+              0.05964678386429675
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.03431372549019607,
+            "interval": [
+              -0.0678733031674208,
+              -0.0053468824667197885
+            ]
+          },
+          "accuracy": {
+            "value": 0.0042918454935622075,
+            "interval": [
+              -0.01714347026364192,
+              0.02496328928046987
+            ]
+          },
+          "brier": {
+            "value": 0.01157478443363677,
+            "interval": [
+              -0.012038471825662908,
+              0.03757269956292518
+            ]
+          },
+          "calibration_error": {
+            "value": 0.005916361216667509,
+            "interval": [
+              -0.015614706000604736,
+              0.027355281324121294
+            ]
+          }
+        }
+      },
+      "rule": {
+        "reject_sensitivity_on_both_gates": true,
+        "better_on_the_new_group": false,
+        "not_worse_on_the_old_groups": true
+      }
+    },
+    {
+      "labels": 200,
+      "labels_for_choosing": 41,
+      "file": "models/resnet18_384px_rate0.0003_seed1_f7cdd46e4c0d/best.pt",
+      "sha256": "e6a0d17936c4bc8a34d522dc75d6de712f83a0aceb907e03c03695c7ab922962",
+      "best_epoch": 12,
+      "reject_cutoff": 0.4401775361976956,
+      "scores": {
+        "old_gate": {
+          "macro_f1": {
+            "value": 0.8775744594126486,
+            "interval": [
+              0.8533734420219486,
+              0.8998053404803042
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.8464912280701754,
+            "interval": [
+              0.799163179916318,
+              0.8924753399093575
+            ]
+          },
+          "accuracy": {
+            "value": 0.929945054945055,
+            "interval": [
+              0.9162629757785468,
+              0.9427633477633478
+            ]
+          },
+          "brier": {
+            "value": 0.10265457837804652,
+            "interval": [
+              0.08522753533571358,
+              0.12136699406261602
+            ]
+          },
+          "calibration_error": {
+            "value": 0.02787507866926714,
+            "interval": [
+              0.018503156603846584,
+              0.04096383866082638
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 975,
+              "Usable": 16,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 26,
+              "Usable": 186,
+              "Reject": 24
+            },
+            "Reject": {
+              "Good": 2,
+              "Usable": 33,
+              "Reject": 193
+            }
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.8509103132584913,
+            "interval": [
+              0.8109952930944277,
+              0.8888756222413253
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.9607843137254902,
+            "interval": [
+              0.9323652626811595,
+              0.9845360824742269
+            ]
+          },
+          "accuracy": {
+            "value": 0.9298998569384835,
+            "interval": [
+              0.9089562437783894,
+              0.9492993353378698
+            ]
+          },
+          "brier": {
+            "value": 0.10463386607051832,
+            "interval": [
+              0.07833885157778193,
+              0.13435032089622023
+            ]
+          },
+          "calibration_error": {
+            "value": 0.02590262208030616,
+            "interval": [
+              0.014547027731110019,
+              0.0453347794777535
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 411,
+              "Usable": 4,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 17,
+              "Usable": 43,
+              "Reject": 19
+            },
+            "Reject": {
+              "Good": 1,
+              "Usable": 7,
+              "Reject": 196
+            }
+          }
+        }
+      },
+      "change": {
+        "old_gate": {
+          "macro_f1": {
+            "value": -0.010096034344801774,
+            "interval": [
+              -0.028676630434948103,
+              0.00762004991284169
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.03508771929824561,
+            "interval": [
+              -0.07330270328026495,
+              0.0
+            ]
+          },
+          "accuracy": {
+            "value": -0.003434065934065922,
+            "interval": [
+              -0.013231428280259744,
+              0.006194508684110364
+            ]
+          },
+          "brier": {
+            "value": -0.0039831204321191666,
+            "interval": [
+              -0.013785064817706048,
+              0.005206735333788833
+            ]
+          },
+          "calibration_error": {
+            "value": 0.0017172990886519662,
+            "interval": [
+              -0.007167871893043912,
+              0.009958523487204236
+            ]
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.008203026056403995,
+            "interval": [
+              -0.034263884600732174,
+              0.050925364023988604
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.014705882352941124,
+            "interval": [
+              -0.03571828955797564,
+              0.005235602094240788
+            ]
+          },
+          "accuracy": {
+            "value": 0.0042918454935622075,
+            "interval": [
+              -0.014125796369755908,
+              0.021932239740319905
+            ]
+          },
+          "brier": {
+            "value": -0.00015124513998467093,
+            "interval": [
+              -0.015149462388675056,
+              0.015081544129307895
+            ]
+          },
+          "calibration_error": {
+            "value": 0.003766757807110624,
+            "interval": [
+              -0.01580896068855417,
+              0.019303900892755143
+            ]
+          }
+        }
+      },
+      "rule": {
+        "reject_sensitivity_on_both_gates": false,
+        "better_on_the_new_group": false,
+        "not_worse_on_the_old_groups": true
+      }
+    },
+    {
+      "labels": 399,
+      "labels_for_choosing": 80,
+      "file": "models/resnet18_384px_rate0.0003_seed1_c9b959b5fcc0/best.pt",
+      "sha256": "5341c88c7d3a45a993273219f2329359a402099300d0c2147083242a995d0e7a",
+      "best_epoch": 14,
+      "reject_cutoff": 0.3716251675204105,
+      "scores": {
+        "old_gate": {
+          "macro_f1": {
+            "value": 0.8836886861483838,
+            "interval": [
+              0.8606209184909198,
+              0.9048352903565134
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.8508771929824561,
+            "interval": [
+              0.8026301671560877,
+              0.8969559364776445
+            ]
+          },
+          "accuracy": {
+            "value": 0.9306318681318682,
+            "interval": [
+              0.9178082191780822,
+              0.9439919345826768
+            ]
+          },
+          "brier": {
+            "value": 0.10607870233793228,
+            "interval": [
+              0.08768165239935806,
+              0.12472759033787569
+            ]
+          },
+          "calibration_error": {
+            "value": 0.028848782704843312,
+            "interval": [
+              0.018658046310784958,
+              0.040684850640885534
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 976,
+              "Usable": 15,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 37,
+              "Usable": 185,
+              "Reject": 14
+            },
+            "Reject": {
+              "Good": 2,
+              "Usable": 32,
+              "Reject": 194
+            }
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.8881711946724353,
+            "interval": [
+              0.8539808136076958,
+              0.920400989995628
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.9264705882352942,
+            "interval": [
+              0.8882971294425295,
+              0.9587681734073487
+            ]
+          },
+          "accuracy": {
+            "value": 0.9427753934191703,
+            "interval": [
+              0.9238502200768445,
+              0.9594804798273424
+            ]
+          },
+          "brier": {
+            "value": 0.0903975344013537,
+            "interval": [
+              0.0679144239515619,
+              0.11647064462992658
+            ]
+          },
+          "calibration_error": {
+            "value": 0.0235693930936141,
+            "interval": [
+              0.013627062357216104,
+              0.03958919866483606
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 414,
+              "Usable": 1,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 14,
+              "Usable": 56,
+              "Reject": 9
+            },
+            "Reject": {
+              "Good": 1,
+              "Usable": 14,
+              "Reject": 189
+            }
+          }
+        }
+      },
+      "change": {
+        "old_gate": {
+          "macro_f1": {
+            "value": -0.003981807609066523,
+            "interval": [
+              -0.02189179429690797,
+              0.014349088824802418
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.030701754385964897,
+            "interval": [
+              -0.07373366321674096,
+              0.009938636449196053
+            ]
+          },
+          "accuracy": {
+            "value": -0.0027472527472527375,
+            "interval": [
+              -0.012388803189595867,
+              0.006854127119783462
+            ]
+          },
+          "brier": {
+            "value": -0.0005589964722334112,
+            "interval": [
+              -0.011096212567788989,
+              0.009187284558145195
+            ]
+          },
+          "calibration_error": {
+            "value": 0.002691003124228139,
+            "interval": [
+              -0.00760165099013864,
+              0.010387469327924014
+            ]
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.04546390747034801,
+            "interval": [
+              0.004293821819793947,
+              0.0876013870767135
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.04901960784313719,
+            "interval": [
+              -0.08057243958939925,
+              -0.021387529866879043
+            ]
+          },
+          "accuracy": {
+            "value": 0.01716738197424894,
+            "interval": [
+              -0.0014246031746032062,
+              0.03628447024673431
+            ]
+          },
+          "brier": {
+            "value": -0.014387576809149288,
+            "interval": [
+              -0.032008282040686044,
+              0.004354053532295068
+            ]
+          },
+          "calibration_error": {
+            "value": 0.0014335288204185628,
+            "interval": [
+              -0.016717696632646384,
+              0.015102543131653951
+            ]
+          }
+        }
+      },
+      "rule": {
+        "reject_sensitivity_on_both_gates": true,
+        "better_on_the_new_group": false,
+        "not_worse_on_the_old_groups": true
+      }
+    },
+    {
+      "labels": 799,
+      "labels_for_choosing": 160,
+      "file": "models/resnet18_384px_rate0.0003_seed1_788ade8ae0ab/best.pt",
+      "sha256": "d627f8da780f15aa2a8200342ae7ef3de767db719f7c10e28ad4c6c5acf9ff4f",
+      "best_epoch": 13,
+      "reject_cutoff": 0.43049897857478986,
+      "scores": {
+        "old_gate": {
+          "macro_f1": {
+            "value": 0.8879640925512278,
+            "interval": [
+              0.8646670910735947,
+              0.9097007333166286
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.8771929824561403,
+            "interval": [
+              0.830912644071665,
+              0.9217409196636249
+            ]
+          },
+          "accuracy": {
+            "value": 0.9326923076923077,
+            "interval": [
+              0.9191883116883117,
+              0.9461862019427849
+            ]
+          },
+          "brier": {
+            "value": 0.09984135875208174,
+            "interval": [
+              0.08249162166171271,
+              0.118031822563486
+            ]
+          },
+          "calibration_error": {
+            "value": 0.019092142652339026,
+            "interval": [
+              0.012503635377002302,
+              0.032763823295249274
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 969,
+              "Usable": 22,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 27,
+              "Usable": 189,
+              "Reject": 20
+            },
+            "Reject": {
+              "Good": 2,
+              "Usable": 26,
+              "Reject": 200
+            }
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.9064410893470721,
+            "interval": [
+              0.8735425538714124,
+              0.9351255644943517
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.9509803921568627,
+            "interval": [
+              0.9186575808092836,
+              0.9781712498524725
+            ]
+          },
+          "accuracy": {
+            "value": 0.9513590844062947,
+            "interval": [
+              0.9340773303841188,
+              0.9664838929385151
+            ]
+          },
+          "brier": {
+            "value": 0.07936238585232096,
+            "interval": [
+              0.05887833244064104,
+              0.10274154023133425
+            ]
+          },
+          "calibration_error": {
+            "value": 0.017548926748324544,
+            "interval": [
+              0.010221687328722194,
+              0.034302607780612795
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 413,
+              "Usable": 2,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 15,
+              "Usable": 58,
+              "Reject": 6
+            },
+            "Reject": {
+              "Good": 1,
+              "Usable": 9,
+              "Reject": 194
+            }
+          }
+        }
+      },
+      "change": {
+        "old_gate": {
+          "macro_f1": {
+            "value": 0.0002935987937774387,
+            "interval": [
+              -0.012572880948101309,
+              0.012807888285189245
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.004385964912280715,
+            "interval": [
+              -0.030175679205851597,
+              0.021554056575608303
+            ]
+          },
+          "accuracy": {
+            "value": -0.0006868131868131844,
+            "interval": [
+              -0.008322209039063378,
+              0.007493315706673028
+            ]
+          },
+          "brier": {
+            "value": -0.006796340058083952,
+            "interval": [
+              -0.015667777653438273,
+              0.0019060463970031448
+            ]
+          },
+          "calibration_error": {
+            "value": -0.007065636928276147,
+            "interval": [
+              -0.014131105286115497,
+              0.0035259757052315517
+            ]
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.06373380214498481,
+            "interval": [
+              0.021163327202560207,
+              0.10350597401823007
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.02450980392156865,
+            "interval": [
+              -0.04846291225145855,
+              -0.005127551020408151
+            ]
+          },
+          "accuracy": {
+            "value": 0.025751072961373356,
+            "interval": [
+              0.007132667617689045,
+              0.04473628156696172
+            ]
+          },
+          "brier": {
+            "value": -0.025422725358182033,
+            "interval": [
+              -0.04183179185355969,
+              -0.008326727816832127
+            ]
+          },
+          "calibration_error": {
+            "value": -0.004586937524870993,
+            "interval": [
+              -0.019852270458766225,
+              0.008698981967714223
+            ]
+          }
+        }
+      },
+      "rule": {
+        "reject_sensitivity_on_both_gates": true,
+        "better_on_the_new_group": true,
+        "not_worse_on_the_old_groups": true
+      }
+    },
+    {
+      "labels": 1397,
+      "labels_for_choosing": 285,
+      "file": "models/resnet18_384px_rate0.0003_seed1_1f183acf6297/best.pt",
+      "sha256": "e362073f465d5e24091d0c016b1d5d656a8fd7bb55303ad8147b32216c648ef0",
+      "best_epoch": 6,
+      "reject_cutoff": 0.4291153973001411,
+      "scores": {
+        "old_gate": {
+          "macro_f1": {
+            "value": 0.8907534410007498,
+            "interval": [
+              0.8686636557469947,
+              0.9119521054824956
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.8508771929824561,
+            "interval": [
+              0.8056748938265526,
+              0.896877986473572
+            ]
+          },
+          "accuracy": {
+            "value": 0.9354395604395604,
+            "interval": [
+              0.9223356102291654,
+              0.9480436288088643
+            ]
+          },
+          "brier": {
+            "value": 0.09301754169788537,
+            "interval": [
+              0.07723875349689749,
+              0.10896263632528785
+            ]
+          },
+          "calibration_error": {
+            "value": 0.02408783636944166,
+            "interval": [
+              0.016453633916915754,
+              0.03562488622150166
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 968,
+              "Usable": 23,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 18,
+              "Usable": 200,
+              "Reject": 18
+            },
+            "Reject": {
+              "Good": 2,
+              "Usable": 32,
+              "Reject": 194
+            }
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.8773548715969706,
+            "interval": [
+              0.841475426204777,
+              0.9086598910020365
+            ]
+          },
+          "reject_sensitivity": {
+            "value": 0.9264705882352942,
+            "interval": [
+              0.8829193862361159,
+              0.961352657004831
+            ]
+          },
+          "accuracy": {
+            "value": 0.9341917024320457,
+            "interval": [
+              0.9140339393340579,
+              0.9520366241097648
+            ]
+          },
+          "brier": {
+            "value": 0.0911296970761653,
+            "interval": [
+              0.07174785337624039,
+              0.1139868444023099
+            ]
+          },
+          "calibration_error": {
+            "value": 0.025004252988086933,
+            "interval": [
+              0.017584945855583834,
+              0.04258730149943209
+            ]
+          },
+          "true_grade_then_answer": {
+            "Good": {
+              "Good": 410,
+              "Usable": 5,
+              "Reject": 1
+            },
+            "Usable": {
+              "Good": 16,
+              "Usable": 54,
+              "Reject": 9
+            },
+            "Reject": {
+              "Good": 4,
+              "Usable": 11,
+              "Reject": 189
+            }
+          }
+        }
+      },
+      "change": {
+        "old_gate": {
+          "macro_f1": {
+            "value": 0.003082947243299494,
+            "interval": [
+              -0.016650677663600993,
+              0.02441833258122927
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.030701754385964897,
+            "interval": [
+              -0.07065670289855071,
+              0.009571689434389592
+            ]
+          },
+          "accuracy": {
+            "value": 0.002060439560439553,
+            "interval": [
+              -0.009511193064182211,
+              0.014230557776889169
+            ]
+          },
+          "brier": {
+            "value": -0.013620157112280318,
+            "interval": [
+              -0.0275439421695743,
+              0.00016758063873702276
+            ]
+          },
+          "calibration_error": {
+            "value": -0.002069943211173514,
+            "interval": [
+              -0.015809954149948933,
+              0.011637708469411746
+            ]
+          }
+        },
+        "new_gate": {
+          "macro_f1": {
+            "value": 0.034647584394883246,
+            "interval": [
+              -0.010021798712528418,
+              0.07884622876906107
+            ]
+          },
+          "reject_sensitivity": {
+            "value": -0.04901960784313719,
+            "interval": [
+              -0.0846623240491165,
+              -0.020000000000000018
+            ]
+          },
+          "accuracy": {
+            "value": 0.008583690987124415,
+            "interval": [
+              -0.012695283625742657,
+              0.02995934685580994
+            ]
+          },
+          "brier": {
+            "value": -0.013655414134337684,
+            "interval": [
+              -0.031998266542115766,
+              0.004973914271700923
+            ]
+          },
+          "calibration_error": {
+            "value": 0.0028683887148913956,
+            "interval": [
+              -0.017320834018178393,
+              0.022752828133852824
+            ]
+          }
+        }
+      },
+      "rule": {
+        "reject_sensitivity_on_both_gates": true,
+        "better_on_the_new_group": false,
+        "not_worse_on_the_old_groups": true
+      }
+    }
+  ],
+  "live_with_a_new_cutoff": {
+    "file": "models/resnet18_384px_rate0.0003_seed1_304357f1c1ab/best.pt",
+    "sha256": "964941fc1e587e84249a38514d45434d8fec848df7365cca41da39a396ed100e",
+    "reject_cutoff": 0.5768439415707589,
+    "scores": {
+      "old_gate": {
+        "macro_f1": {
+          "value": 0.8756738756738757,
+          "interval": [
+            0.8512448317032019,
+            0.8991517487360949
+          ]
+        },
+        "reject_sensitivity": {
+          "value": 0.8157894736842105,
+          "interval": [
+            0.7609703582681759,
+            0.866379746614547
+          ]
+        },
+        "accuracy": {
+          "value": 0.9271978021978022,
+          "interval": [
+            0.9128912631746353,
+            0.9405680420284137
+          ]
+        },
+        "brier": {
+          "value": 0.10663769881016569,
+          "interval": [
+            0.08782540981113808,
+            0.12605067665180902
+          ]
+        },
+        "calibration_error": {
+          "value": 0.026157779580615173,
+          "interval": [
+            0.016457808300603807,
+            0.03945187521642761
+          ]
+        },
+        "true_grade_then_answer": {
+          "Good": {
+            "Good": 975,
+            "Usable": 17,
+            "Reject": 0
+          },
+          "Usable": {
+            "Good": 32,
+            "Usable": 189,
+            "Reject": 15
+          },
+          "Reject": {
+            "Good": 3,
+            "Usable": 39,
+            "Reject": 186
+          }
+        }
+      },
+      "new_gate": {
+        "macro_f1": {
+          "value": 0.8758309781578383,
+          "interval": [
+            0.8399882175453717,
+            0.9083964711645521
+          ]
+        },
+        "reject_sensitivity": {
+          "value": 0.9705882352941176,
+          "interval": [
+            0.9452054794520548,
+            0.9906125122830003
+          ]
+        },
+        "accuracy": {
+          "value": 0.9370529327610873,
+          "interval": [
+            0.9175866002988178,
+            0.9547445255474453
+          ]
+        },
+        "brier": {
+          "value": 0.10478511121050299,
+          "interval": [
+            0.08147586090116213,
+            0.13223110327515736
+          ]
+        },
+        "calibration_error": {
+          "value": 0.022135864273195537,
+          "interval": [
+            0.014329922646936886,
+            0.04075489790032181
+          ]
+        },
+        "true_grade_then_answer": {
+          "Good": {
+            "Good": 407,
+            "Usable": 8,
+            "Reject": 1
+          },
+          "Usable": {
+            "Good": 18,
+            "Usable": 50,
+            "Reject": 11
+          },
+          "Reject": {
+            "Good": 1,
+            "Usable": 5,
+            "Reject": 198
+          }
+        }
+      }
+    },
+    "change": {
+      "old_gate": {
+        "macro_f1": {
+          "value": -0.011996618083574662,
+          "interval": [
+            -0.025482408085743976,
+            0.0013206432289173428
+          ]
+        },
+        "reject_sensitivity": {
+          "value": -0.06578947368421051,
+          "interval": [
+            -0.09999999999999998,
+            -0.03589686098654707
+          ]
+        },
+        "accuracy": {
+          "value": -0.006181318681318659,
+          "interval": [
+            -0.012509558273384777,
+            0.0
+          ]
+        },
+        "brier": {
+          "value": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "calibration_error": {
+          "value": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "new_gate": {
+        "macro_f1": {
+          "value": 0.03312369095575096,
+          "interval": [
+            0.011657433451654157,
+            0.059625247588367264
+          ]
+        },
+        "reject_sensitivity": {
+          "value": -0.004901960784313708,
+          "interval": [
+            -0.015627045157068063,
+            0.0
+          ]
+        },
+        "accuracy": {
+          "value": 0.011444921316165924,
+          "interval": [
+            0.002890069147294497,
+            0.02127810901607096
+          ]
+        },
+        "brier": {
+          "value": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "calibration_error": {
+          "value": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}
