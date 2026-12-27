@@ -86,4 +86,10 @@ The visible area is over its limit in most first alerts. That is how much of the
 
 Macro F1 is lower on the new group. Reject sensitivity is higher there. So the loss seems to be in telling the other grades apart, not in missed Reject photos. No interval was worked out for this difference. The gates in phase 6 do that.
 
+**One live run.** 400 normal photos and then 200 from the new group went through the service in Docker, with Prometheus and Grafana watching (`scripts/live_drift.py`, `reports/phase5_live.json`). Nothing alerted on the normal photos. PSI alerted 100 photos after the change and KS after 150. This shows that the parts work together. It is one stream, so it says nothing about how often the alert is right.
+
+![The dashboard at the end of the live run](figures/drift_dashboard.jpg)
+
+After this run `field_found` was taken out of the dashboard. It never changes for a graded photo, so it always sits at its limit and hid the other signals. The alert rule did not change.
+
 **What would come next (not done):** set the thresholds on more patients, or ask for two alerts in a row. Either needs fresh photos to be tested on, because `old_replay_check` has now been used.

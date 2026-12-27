@@ -322,7 +322,7 @@
    "id": 7,
    "type": "timeseries",
    "title": "Largest signal as a share of its limit",
-   "description": "Over 1 is an alert. Judged after every 50 photos on the last 200.",
+   "description": "Over 1 is an alert. Judged after every 50 photos on the last 200. field_found is left out: it never changes for a graded photo, so it always sits at its limit.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -339,7 +339,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "max(fundusq_drift{measure=\"psi\"} / on(measure, signal) fundusq_drift_limit)",
+     "expr": "max(fundusq_drift{measure=\"psi\", signal!=\"field_found\"} / on(measure, signal) fundusq_drift_limit)",
      "legendFormat": "PSI",
      "refId": "A"
     },
@@ -348,7 +348,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "max(fundusq_drift{measure=\"ks\"} / on(measure, signal) fundusq_drift_limit)",
+     "expr": "max(fundusq_drift{measure=\"ks\", signal!=\"field_found\"} / on(measure, signal) fundusq_drift_limit)",
      "legendFormat": "KS",
      "refId": "B"
     }
@@ -541,7 +541,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sort_desc(fundusq_drift{measure=\"psi\"} / on(measure, signal) fundusq_drift_limit)",
+     "expr": "sort_desc(fundusq_drift{measure=\"psi\", signal!=\"field_found\"} / on(measure, signal) fundusq_drift_limit)",
      "legendFormat": "{{signal}}",
      "refId": "A",
      "instant": true
@@ -605,7 +605,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sort_desc(fundusq_drift{measure=\"ks\"} / on(measure, signal) fundusq_drift_limit)",
+     "expr": "sort_desc(fundusq_drift{measure=\"ks\", signal!=\"field_found\"} / on(measure, signal) fundusq_drift_limit)",
      "legendFormat": "{{signal}}",
      "refId": "A",
      "instant": true

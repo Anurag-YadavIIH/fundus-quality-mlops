@@ -1,0 +1,65 @@
+{
+  "drift_report_sha256": "ab6e308756129ad83f37f47ec6e49ad2595c65fcc2e5381652182a42b2822bc2",
+  "live_model_version": "2",
+  "median_photos_until_the_alert": {
+    "psi": 49,
+    "ks": 68
+  },
+  "how_the_live_model_does": {
+    "old_validation": {
+      "photos": 970,
+      "patient_units": 667,
+      "refused": 1,
+      "macro_f1": 0.8822020106570071,
+      "reject_sensitivity": 0.9084967320261438,
+      "accuracy": 0.9268041237113402,
+      "share_of_each_grade": [
+        662,
+        155,
+        153
+      ]
+    },
+    "old_replay_threshold": {
+      "photos": 725,
+      "patient_units": 501,
+      "refused": 3,
+      "macro_f1": 0.8995605284235321,
+      "reject_sensitivity": 0.8727272727272727,
+      "accuracy": 0.9406896551724138,
+      "share_of_each_grade": [
+        494,
+        121,
+        110
+      ]
+    },
+    "old_replay_check": {
+      "photos": 727,
+      "patient_units": 502,
+      "refused": 1,
+      "macro_f1": 0.8766788978817578,
+      "reject_sensitivity": 0.8807339449541285,
+      "accuracy": 0.9284731774415406,
+      "share_of_each_grade": [
+        497,
+        121,
+        109
+      ]
+    },
+    "new_label_pool": {
+      "photos": 1380,
+      "patient_units": 954,
+      "refused": 17,
+      "macro_f1": 0.8060504252794124,
+      "reject_sensitivity": 0.9686684073107049,
+      "accuracy": 0.9094202898550725,
+      "share_of_each_grade": [
+        842,
+        155,
+        383
+      ]
+    }
+  },
+  "asks_for": "labels from new_label_pool, training, and opening new_gate and old_gate",
+  "approved_by": null,
+  "approved_on": null
+}

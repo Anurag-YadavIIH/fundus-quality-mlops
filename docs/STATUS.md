@@ -9,7 +9,7 @@ Updated at the end of every session. Last update: 2026-12-27.
 | 2. Two models | In progress. `old_gate` scored once, the network ships. End of phase review left | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, `reports/phase2_results.json`, runs in `D:/fundusq_work/mlflow.db` | The 3 interview questions. Question 1 was asked on 2026-12-27 and is still open |
 | 3. Registry and service | Done, except the review and the questions. The running service gives the same grades as PyTorch on 970 photos | `docs/PHASE_3_PLAN.md`, `reports/service_v2.json` | Code review, then 3 interview questions |
 | 4. Automated deployment | In progress. The empty AWS setup is live, and the teardown was tested on it. No service runs there | `docs/PHASE_4_PLAN.md`, `infra/`, `scripts/teardown.py`, `.github/workflows/release.yml` | Push, first release, blocked release, rollback. **AWS must be removed before mid January 2027, when the free plan ends** |
-| 5. Monitoring | In progress. Drift limits set and tested. **The alert misses its 5% false alarm rule** | `docs/PHASE_5_PLAN.md`, `reports/phase5_drift.json` | Prometheus and Grafana with the live service. Not verified yet |
+| 5. Monitoring | Done, except the review and the questions. **The alert misses its 5% false alarm rule**: 14.1% for PSI, 6.0% for KS. One live run with the dashboard worked | `docs/PHASE_5_PLAN.md`, `reports/phase5_drift.json`, `reports/phase5_live.json` | 3 interview questions |
 | 6. Retraining | Code written and tested on drawn photos. Nothing trained, `new_gate` closed | `docs/PHASE_6_PLAN.md`, `src/fundusq/retrain.py` | The request, then Anurag's yes |
 | 7. Finish | Not started | | |
 

@@ -1,0 +1,144 @@
+{
+  "stream": {
+    "old_replay_check": 400,
+    "new_label_pool": 200
+  },
+  "seed": 1,
+  "photos_refused": 6,
+  "every_50_photos": [
+    {
+      "photos_sent": 50,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 100,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 150,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 200,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 250,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 300,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 350,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 400,
+      "from": "old_replay_check",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 450,
+      "from": "new_label_pool",
+      "alert": {
+        "psi": false,
+        "ks": false
+      },
+      "over_the_limit": []
+    },
+    {
+      "photos_sent": 500,
+      "from": "new_label_pool",
+      "alert": {
+        "psi": true,
+        "ks": false
+      },
+      "over_the_limit": [
+        "psi: visible_area"
+      ]
+    },
+    {
+      "photos_sent": 550,
+      "from": "new_label_pool",
+      "alert": {
+        "psi": true,
+        "ks": true
+      },
+      "over_the_limit": [
+        "ks: brightness",
+        "ks: dark_share",
+        "ks: uneven_light",
+        "ks: visible_area",
+        "psi: log_laplacian",
+        "psi: visible_area"
+      ]
+    },
+    {
+      "photos_sent": 600,
+      "from": "new_label_pool",
+      "alert": {
+        "psi": true,
+        "ks": true
+      },
+      "over_the_limit": [
+        "ks: brightness",
+        "ks: dark_share",
+        "ks: log_laplacian",
+        "ks: uneven_light",
+        "ks: visible_area",
+        "psi: brightness",
+        "psi: dark_share",
+        "psi: grade",
+        "psi: log_laplacian",
+        "psi: uneven_light",
+        "psi: visible_area"
+      ]
+    }
+  ],
+  "prometheus_alerts_at_the_end": [
+    "Drift",
+    "Drift"
+  ],
+  "p95_seconds_at_the_end": 0.462
+}
