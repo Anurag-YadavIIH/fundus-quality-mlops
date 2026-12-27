@@ -1,6 +1,8 @@
 """Command line. Phase 1: photos, pairs, sets. Phase 2: simple, time, network, freeze, gate.
 
 Phase 3: register, check.
+
+Phase 5: replay.
 """
 
 from __future__ import annotations
@@ -103,6 +105,9 @@ def main(argv: list[str] | None = None) -> None:
     check.add_argument("--originals", type=Path, required=True, help="EyePACS photos, read only")
     check.add_argument("--url", default="http://127.0.0.1:8000")
     check.add_argument("--container", default="fundusq", help="its name in Docker")
+    replay = steps.add_parser("replay", help="set the drift limits, once, and test them")
+    replay.add_argument("--originals", type=Path, required=True, help="EyePACS photos, read only")
+    replay.add_argument("--version", required=True, help="the registered model version")
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -118,6 +123,11 @@ def main(argv: list[str] | None = None) -> None:
             from fundusq import gate, phase2
 
             project = phase2.open_project(config, args.phase2, args.work, Path.cwd())
+            if args.step == "replay":
+                from fundusq.replay import run_replay
+
+                run_replay(project, args.originals, args.version)
+                return
             if args.step in ("register", "check"):
                 from fundusq import deploy
 

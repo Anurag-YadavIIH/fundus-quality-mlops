@@ -10,6 +10,7 @@ import urllib.error
 import urllib.request
 import uuid
 from dataclasses import asdict, dataclass
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
@@ -130,7 +131,13 @@ def run_register(project: Project, config: Config) -> None:
     }
     with recorded(project.work, "register: network", source, about):
         saved = mlflow.onnx.log_model(
-            onnx.load_from_string(data), name="model", registered_model_name=REGISTERED
+            onnx.load_from_string(data),
+            name="model",
+            registered_model_name=REGISTERED,
+            # Named here, or MLflow copies uv.lock, which may have changed since the commit.
+            pip_requirements=[
+                f"{name}=={metadata.version(name)}" for name in ("numpy", "onnxruntime")
+            ],
         )
         version = str(saved.registered_model_version)
         folder = project.work / "served" / version

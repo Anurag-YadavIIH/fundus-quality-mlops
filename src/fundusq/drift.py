@@ -35,8 +35,10 @@ class Reference:
         self.rows = rows
         self._sorted = np.sort(rows, axis=0)
         tenths = np.arange(1, BINS) / BINS
-        self._edges = [np.unique(np.quantile(rows[:, s], tenths)) for s in range(len(SIGNALS))]
-        self._edges[GRADE] = np.arange(1, len(GRADES)) - 0.5
+        self._edges: list[Numbers] = [
+            np.unique(np.quantile(rows[:, s], tenths)) for s in range(len(SIGNALS))
+        ]
+        self._edges[GRADE] = np.arange(1, len(GRADES), dtype=np.float64) - 0.5
         self._shares = [self._share(rows[:, s], s) for s in range(len(SIGNALS))]
 
     def _share(self, values: Numbers, signal: int) -> Numbers:

@@ -1,0 +1,30 @@
+# The drift rule is in docs/PHASE_5_PLAN.md. The others are the rollback rules in docs/PROTOCOL.md.
+groups:
+  - name: fundusq
+    rules:
+      - alert: Drift
+        expr: max by (measure) (fundusq_drift_alert) == 1
+        labels: { action: open_a_retraining_request }
+        annotations:
+          summary: "The last 200 photos do not look like the reference ({{ $labels.measure }})"
+      - alert: ServerErrors
+        expr: |
+          sum(rate(fundusq_requests_total{status=~"5.."}[5m]))
+            / sum(rate(fundusq_requests_total[5m])) > 0.01
+        for: 5m
+        labels: { action: roll_back }
+        annotations:
+          summary: "More than 1% of requests end in a server error"
+      - alert: Slow
+        # Twice the target, until the real p95 time is measured.
+        expr: histogram_quantile(0.95, sum by (le) (rate(fundusq_seconds_bucket[5m]))) > 2
+        for: 5m
+        labels: { action: roll_back }
+        annotations:
+          summary: "p95 time is over twice the baseline"
+      - alert: Down
+        expr: up{job="fundusq"} == 0
+        for: 30s
+        labels: { action: roll_back }
+        annotations:
+          summary: "The service does not answer"

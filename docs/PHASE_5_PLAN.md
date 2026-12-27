@@ -24,7 +24,7 @@ New package: `prometheus-client`.
 | Kolmogorov-Smirnov | The largest gap between the two cumulative curves |
 | A normal window | Patients drawn at random with replacement, with all their photos, until there are 200 photos. Drawing without replacement would make windows look more alike than new traffic does. |
 | Thresholds | 5,000 windows from `old_replay_threshold`. Each signal gets a threshold at the same quantile, and that quantile is the lowest one at which at most 5% of windows alert on any signal. PSI and KS each get their own set. |
-| False alarm rate | 5,000 windows from `old_replay_check`, with an interval from 500 resamples of its patients |
+| False alarm rate | 5,000 windows from `old_replay_check`, with a 95% interval. The patients are split into 20 parts, one part is left out at a time, and the spread of the 20 rates gives the interval (jackknife) |
 | Pass | The false alarm rate is at most 5%. If it is higher, it is reported as a miss. The thresholds are not set again. |
 | Detection delay | 2,000 streams. Each starts with 200 normal photos from `old_replay_check`. At a random point between two judgements all new photos come from `new_label_pool`. The delay is the number of new photos at the first alert, or over 1,000. |
 | Comparison | The same streams with normal photos only. An alert there is a false one. |
@@ -37,6 +37,10 @@ A photo that the service refuses has no numbers, so it does not enter a window. 
 2. The delay when the new photos are drawn with the same share of Good, Usable and Reject as `old_replay_check`. The new group has more Reject photos, so an alert could come from that alone.
 3. Which signals raise the alert.
 4. The accuracy of the model on `old_replay_check` and on `new_label_pool`. An alert shows a change. Only this shows harm.
+
+## Changed before any drift number was seen
+
+2026-12-27: the interval was first planned with 500 resamples of the patients. A test on random numbers showed that this is biased. A resampled set repeats some patients and misses others, so it looks less like the reference and alerts more often. In the test the interval lay above the rate itself. The jackknife does not have this problem. It includes some noise from the simulation, so it is a little too wide.
 
 ## Limits known now
 

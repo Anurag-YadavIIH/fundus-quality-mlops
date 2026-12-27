@@ -11,12 +11,14 @@ import numpy as np
 import onnxruntime
 
 from fundusq import photo_file
+from fundusq.drift import Reference, Watch, row
+from fundusq.features import measure
 from fundusq.files import sha256, write_bytes
 from fundusq.grades import GRADES, Numbers, called
 from fundusq.prepare import Image, prepare
 from fundusq.retina import looks_like_a_retina
 
-MODEL, ABOUT = "model.onnx", "model.json"
+MODEL, ABOUT, DRIFT = "model.onnx", "model.json", "drift.json"
 MAX_BYTES = 20_000_000
 MAX_PIXELS = 40_000_000
 
@@ -39,6 +41,7 @@ class About:
 class Graded:
     grade: str
     probabilities: dict[str, float]
+    signals: Numbers  # what the drift watch needs, in the order of drift.SIGNALS
 
 
 class RefusedError(Exception):
@@ -77,9 +80,11 @@ class Grader:
         self._model = OnnxModel(data, threads)
 
     def grade(self, data: bytes) -> Graded:
-        given = self._model.ask(self._prepared(data))
-        grade = GRADES[int(called(given, self.about.reject_cutoff)[0])]
-        return Graded(grade, dict(zip(GRADES, given[0].tolist(), strict=True)))
+        prepared = self._prepared(data)
+        given = self._model.ask(prepared)
+        code = int(called(given, self.about.reject_cutoff)[0])
+        signals = row(measure(prepared), given[0], code)
+        return Graded(GRADES[code], dict(zip(GRADES, given[0].tolist(), strict=True)), signals)
 
     def _prepared(self, data: bytes) -> Image:
         if len(data) > MAX_BYTES:
@@ -101,6 +106,16 @@ class Grader:
         again = photo_file.decode(photo_file.encode(ready.image, self.about.jpeg_quality))
         assert again is not None
         return again
+
+
+def load_watch(folder: Path) -> Watch | None:
+    """None before the thresholds have been set for this model."""
+    path = folder / DRIFT
+    if not path.exists():
+        return None
+    kept = json.loads(path.read_bytes())
+    thresholds = {name: np.array(values) for name, values in kept["thresholds"].items()}
+    return Watch(Reference(np.array(kept["reference"])), thresholds)
 
 
 def package(folder: Path, model: bytes, about: About) -> None:

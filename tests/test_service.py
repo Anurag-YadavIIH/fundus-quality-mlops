@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from fundusq import grader, photo_file
 from fundusq.deploy import to_onnx
+from fundusq.drift import SIGNALS, WINDOW
 from fundusq.duplicates import read_prepared
 from fundusq.files import sha256
 from fundusq.grader import About, Grader, package
@@ -118,6 +119,7 @@ def test_the_log_never_holds_the_file_name(
         "grade",
         "milliseconds",
         "model_version",
+        "signals",
     }
     assert "1234_left" not in json.dumps(ours)
 
@@ -144,3 +146,29 @@ def test_the_service_loads_no_training_package() -> None:
     code += "('torch', 'mlflow', 'pandas', 'sklearn', 'onnx') if m in sys.modules])"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert done.stdout.strip() == "[]"
+
+
+def test_the_metrics_show_drift_and_no_names(folder: Path, tmp_path: Path) -> None:
+    for name in ("model.json", "model.onnx"):
+        (tmp_path / name).write_bytes((folder / name).read_bytes())
+    # Any change is over a limit of 0, and nothing is over a limit of 9.
+    limits = {"psi": [0.0] * len(SIGNALS), "ks": [9.0] * (len(SIGNALS) - 1)}
+    normal = np.random.default_rng(1).random((50, len(SIGNALS))).tolist()
+    (tmp_path / "drift.json").write_text(json.dumps({"reference": normal, "thresholds": limits}))
+    with TestClient(create_app(tmp_path)) as client:
+        for number in range(WINDOW):
+            if number == WINDOW - 1:
+                assert 'fundusq_drift_alert{measure="psi"} 0.0' in client.get("/metrics").text
+            client.post("/grade", files={"photo": ("1234_left.jpg", RETINA)})
+        client.post("/grade", files={"photo": ("1234_left.jpg", b"text")})
+        text = client.get("/metrics").text
+    assert 'fundusq_drift_alert{measure="psi"} 1.0' in text
+    assert 'fundusq_drift_alert{measure="ks"} 0.0' in text
+    assert "fundusq_windows_judged_total 1.0" in text
+    assert 'fundusq_requests_total{status="200"} 200.0' in text
+    assert 'fundusq_requests_total{status="415"} 1.0' in text
+    assert "1234_left" not in text
+
+
+def test_the_service_starts_without_drift_limits(client: TestClient) -> None:
+    assert "fundusq_watching 0.0" in client.get("/metrics").text

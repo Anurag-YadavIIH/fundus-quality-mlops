@@ -10,12 +10,20 @@ FITTING = "old_train"
 CHOOSING = "old_validation"
 GATE = "old_gate"
 OPEN = {FITTING, CHOOSING}
+REPLAY = {CHOOSING, "old_replay_threshold", "old_replay_check", "new_label_pool"}
 
 
 def load_open(sets_file: Path, labels: pd.DataFrame, name: str) -> pd.DataFrame:
     """Return image_id, unit and grade for one set, in a fixed order."""
     if name not in OPEN:
         raise PermissionError(f"{name} is closed in this step. Open sets: {sorted(OPEN)}")
+    return _load(sets_file, labels, name)
+
+
+def load_replay(sets_file: Path, labels: pd.DataFrame, name: str) -> pd.DataFrame:
+    """Only for the drift replay. The gate and the locked sets stay closed."""
+    if name not in REPLAY:
+        raise PermissionError(f"{name} is not a replay set. Replay sets: {sorted(REPLAY)}")
     return _load(sets_file, labels, name)
 
 
