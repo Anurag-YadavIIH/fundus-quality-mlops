@@ -1,6 +1,6 @@
 {
-  "model_version": "2",
-  "model_sha256": "37572912721f8c9f94971a65c5d1eac7570b043e4f69d2a02420da0503c12194",
-  "weights_sha256": "964941fc1e587e84249a38514d45434d8fec848df7365cca41da39a396ed100e",
-  "drift_sha256": "af7ca7ddbc16762a01d303b43f539454b7a1cd24d3b63d843671ad09290adad5"
+  "model_version": "3",
+  "model_sha256": "dc86bf69832e3fed42e60ca14cd1e5eedf5ebbef14bc6e72527456bd633f265f",
+  "weights_sha256": "d627f8da780f15aa2a8200342ae7ef3de767db719f7c10e28ad4c6c5acf9ff4f",
+  "drift_sha256": "37b9e0706972ca62f614a559130b37ed0fdbaf5380c976afc34751806bc69ac3"
 }

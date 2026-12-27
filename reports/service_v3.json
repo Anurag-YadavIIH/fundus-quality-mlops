@@ -1,0 +1,39 @@
+{
+  "set": "old_validation",
+  "model_version": "3",
+  "model": {
+    "version": "3",
+    "kind": "resnet18_384px_rate0.0003_seed1_799_new_labels",
+    "sha256": "dc86bf69832e3fed42e60ca14cd1e5eedf5ebbef14bc6e72527456bd633f265f",
+    "reject_cutoff": 0.43049897857478986,
+    "size": 384,
+    "prepared_size": 512,
+    "jpeg_quality": 95,
+    "commit": "f96734617d952a0006e939c018b92d63270fd742"
+  },
+  "weights_sha256": "d627f8da780f15aa2a8200342ae7ef3de767db719f7c10e28ad4c6c5acf9ff4f",
+  "check_commit": "6558227c49671c7e68e65dc92612e206e377007a",
+  "onnx_file_sha256": "dc86bf69832e3fed42e60ca14cd1e5eedf5ebbef14bc6e72527456bd633f265f",
+  "service_against_pytorch": {
+    "photos": 970,
+    "largest_difference": 7.548025628967281e-07,
+    "grades_that_differ": 0,
+    "grades_that_differ_on_the_line": 0,
+    "passes": true
+  },
+  "photos_refused": 1,
+  "requests_timed": 500,
+  "latency_ms": {
+    "p50": 206.9,
+    "p95": 322.3,
+    "slowest": 438.0,
+    "meets_target": true
+  },
+  "container": {
+    "image": "sha256:7e00ed91e8e5264aa75bf00a69dce411108e1c3bc53b9d4979a14d60abaec486",
+    "cpus": 2.0,
+    "memory_limit_mb": 2147,
+    "peak_memory_mb": 470,
+    "meets_target": true
+  }
+}
