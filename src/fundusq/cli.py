@@ -101,10 +101,9 @@ def main(argv: list[str] | None = None) -> None:
     steps.add_parser("freeze", help="choose the Reject cut-offs and lock both models")
     steps.add_parser("gate", help="score the locked models on old_gate, once")
     steps.add_parser("register", help="export the model that ships, check it and register it")
-    check = steps.add_parser("check", help="check and time the running service, then mark it live")
+    check = steps.add_parser("check", help="compare the running service, then mark it live")
     check.add_argument("--originals", type=Path, required=True, help="EyePACS photos, read only")
     check.add_argument("--url", default="http://127.0.0.1:8000")
-    check.add_argument("--container", default="fundusq", help="its name in Docker")
     replay = steps.add_parser("replay", help="set the drift limits, once, and test them")
     replay.add_argument("--originals", type=Path, required=True, help="EyePACS photos, read only")
     replay.add_argument("--version", required=True, help="the registered model version")
@@ -134,7 +133,7 @@ def main(argv: list[str] | None = None) -> None:
                 if args.step == "register":
                     deploy.run_register(project, config)
                 else:
-                    deploy.run_check(project, args.originals, args.url, args.container)
+                    deploy.run_check(project, args.originals, args.url)
                 return
             {
                 "simple": phase2.run_simple,

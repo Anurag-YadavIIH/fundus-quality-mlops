@@ -197,7 +197,6 @@ def test_a_model_goes_live_only_after_the_running_service_agrees(
     while not server.started:
         time.sleep(0.05)
     port = server.servers[0].sockets[0].getsockname()[1]
-    monkeypatch.setattr(deploy, "container_facts", lambda name: {"peak_memory_mb": 1})
     monkeypatch.setattr(deploy, "WARM_UP", 2)
     check = ["check", "--originals", str(project), "--url", f"http://127.0.0.1:{port}"]
     try:
@@ -215,5 +214,5 @@ def test_a_model_goes_live_only_after_the_running_service_agrees(
     assert str(live.version) == "1"
     report = json.loads((repo / "reports/phase3_service.json").read_text())
     assert report["service_against_pytorch"]["photos"] + report["photos_refused"] == 9
-    assert report["requests_timed"] == 7
+    assert report["laptop_without_docker"]["requests_timed"] == 7
     assert "_left" not in json.dumps(report)
