@@ -48,8 +48,8 @@ jobs:
     env:
       FILE: ${{ inputs.file }}
       DRILL: ${{ inputs.drill }}
-      REGISTRY: ${{ vars.AWS_REGISTRY }}
-      BUCKET: ${{ vars.AWS_MODEL_BUCKET }}
+      REGISTRY: ${{ secrets.AWS_REGISTRY }}
+      BUCKET: ${{ secrets.AWS_MODEL_BUCKET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,8 +60,9 @@ jobs:
       - run: uv sync --locked
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_RELEASE_ROLE }}
+          role-to-assume: ${{ secrets.AWS_RELEASE_ROLE }}
           aws-region: ap-south-1
+          mask-aws-account-id: true # the logs become public if the repository does
       - uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
       - name: Get the approved model and check its files
         run: |
