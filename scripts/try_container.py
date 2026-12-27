@@ -14,7 +14,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from fundusq.deploy import container_facts, send, to_onnx
+from fundusq.client import send
+from fundusq.deploy import container_facts, to_onnx
 from fundusq.files import sha256
 from fundusq.grader import About, package
 from fundusq.network import make_model

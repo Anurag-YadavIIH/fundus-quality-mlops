@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -6,6 +8,9 @@ import pytest
 
 from fundusq.files import sha256
 from fundusq.release import why_blocked
+
+sys.path.append(str(Path(__file__).parents[1] / "scripts"))
+import release as release_job
 
 RELEASE = {"model_version": "4", "model_sha256": "onnx", "weights_sha256": "weights"}
 
@@ -82,3 +87,25 @@ def test_a_retrained_model_needs_every_promotion_rule(
     write(repo, "phase6_results.json", {"candidates": [row]})
     change(repo, "service_v4.json", weights_sha256="new")
     assert bool(why_blocked({**RELEASE, "weights_sha256": "new"}, repo)) == blocked
+
+
+def test_a_signed_photo_is_sent_as_plain_bytes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """curl signs a wrong hash for a form (-F), and AWS would then refuse the photo."""
+    seen: dict[str, Any] = {}
+
+    def run(command: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        seen["command"] = command
+        body = next(part[1:] for part in command if part.startswith("@"))
+        seen["body"] = Path(body).read_bytes()
+        return subprocess.CompletedProcess(command, 0, '{"grade": "Good"}\n200', "")
+
+    for name in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"):
+        monkeypatch.setenv(name, "not-a-real-key")
+    monkeypatch.setattr(subprocess, "run", run)
+    assert release_job.ask("https://x.test/", "/grade", b"PHOTO") == (200, {"grade": "Good"})
+    assert "-F" not in seen["command"]
+    assert "--data-binary" in seen["command"]
+    assert b"PHOTO" in seen["body"]
+    edge = next(p for p in seen["command"] if "boundary=" in p).split("boundary=")[1]
+    assert seen["body"].endswith(f"--{edge}--\r\n".encode())
+    assert "not-a-real-key" not in " ".join(seen["command"])

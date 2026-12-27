@@ -22,6 +22,8 @@ import numpy as np
 sys.path.append("tests")
 from conftest import draw_retina, jpeg
 
+from fundusq.client import form
+
 NAME, REGION = "fundus-quality", "ap-south-1"
 TRIES = 12  # the first start is slow
 # A drill sends a release straight to "live", to show that the rollback works.
@@ -54,8 +56,10 @@ def ask(url: str, path: str, photo: bytes | None = None) -> tuple[int, dict[str,
         command = ["curl", "-sS", "--max-time", "60", "-K", str(settings)]
         command += ["--aws-sigv4", f"aws:amz:{REGION}:lambda", "-w", "\n%{http_code}"]
         if photo is not None:
-            (Path(folder) / "photo.jpg").write_bytes(photo)
-            command += ["-F", f"photo=@{folder}/photo.jpg"]
+            # As plain bytes. curl does not hash a form (-F), and AWS checks the hash.
+            body, kind = form(photo)
+            (Path(folder) / "body").write_bytes(body)
+            command += ["-H", f"Content-Type: {kind}", "--data-binary", f"@{folder}/body"]
         done = subprocess.run([*command, url.rstrip("/") + path], capture_output=True, text=True)
     body, _, code = done.stdout.rpartition("\n")
     try:

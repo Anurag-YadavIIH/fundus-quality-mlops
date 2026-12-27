@@ -6,9 +6,7 @@ from __future__ import annotations
 import json
 import subprocess
 import time
-import urllib.error
 import urllib.request
-import uuid
 from dataclasses import asdict, dataclass
 from importlib import metadata
 from pathlib import Path
@@ -21,6 +19,7 @@ import pandas as pd
 import torch
 from torch import Tensor, nn
 
+from fundusq.client import send
 from fundusq.config import Config
 from fundusq.duplicates import read_prepared
 from fundusq.files import sha256, write_csv, write_report
@@ -208,26 +207,6 @@ def run_check(project: Project, originals: Path, url: str, container: str) -> No
         raise RuntimeError(f"the service does not agree. Version {version} does not go live.")
     registry.set_registered_model_alias(REGISTERED, LIVE, version)
     print(f"version {version} now has the alias {LIVE}")
-
-
-def send(url: str, photo: bytes) -> dict[str, Any]:
-    """One photo as a web form would send it. The name of the original is never sent."""
-    edge = uuid.uuid4().hex
-    head = (
-        f"--{edge}\r\n"
-        'Content-Disposition: form-data; name="photo"; filename="photo.jpg"\r\n'
-        "Content-Type: image/jpeg\r\n\r\n"
-    )
-    body = head.encode() + photo + f"\r\n--{edge}--\r\n".encode()
-    kind = {"Content-Type": f"multipart/form-data; boundary={edge}"}
-    try:
-        with urllib.request.urlopen(urllib.request.Request(f"{url}/grade", body, kind)) as reply:
-            answer: dict[str, Any] = json.loads(reply.read())
-    except urllib.error.HTTPError as error:
-        if error.code != 422:  # refused photos are counted. Anything else is a fault.
-            raise
-        answer = json.loads(error.read())
-    return answer
 
 
 def container_facts(name: str) -> dict[str, Any]:

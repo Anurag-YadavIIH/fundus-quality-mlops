@@ -119,7 +119,7 @@ Docker is already installed and keeps its files on D. It is not running now. It 
 ## Done when
 
 - One command starts the service, and a photo gets an answer.
-- The two agreement rules pass on 971 real photos, and the numbers are in `reports/phase3_service.json`.
+- The two agreement rules pass on 971 real photos, and the numbers are in `reports/service_v2.json`.
 - p95 latency and memory are measured and reported, whether or not the targets are met.
 - The model is in the registry with its alias. No weights or photos are in the repo or in the image.
 
@@ -133,3 +133,19 @@ Not in this phase: any cloud, login, dashboards, drift checks, and the new group
 - FastAPI in containers: https://fastapi.tiangolo.com/deployment/docker/
 - uv in Docker: https://docs.astral.sh/uv/guides/integration/docker/
 - Docker memory limits: https://docs.docker.com/engine/containers/resource_constraints/
+
+## What the check found, 2026-12-27
+
+Model version 2, in Docker on the laptop, with 2 processors and a 2 GB limit. The source is `reports/service_v2.json`.
+
+| | Result | Rule met |
+|---|---|---|
+| Photos compared with PyTorch | 970, and 1 refused | |
+| Largest difference in a probability | 0.0000014 | Yes, the limit is 0.0001 |
+| Grades that differ | 0 | Yes |
+| p50 and p95 time for one photo, 500 requests | 211 ms and 372 ms | Yes |
+| Peak memory | 454 MB | Yes |
+
+Version 2 now has the alias `production`. The `Slow` alert is set to twice this p95 time.
+
+These times are for one photo at a time on this laptop. They say nothing about AWS or about many users at once.
