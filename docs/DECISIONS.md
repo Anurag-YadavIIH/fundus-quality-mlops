@@ -48,6 +48,16 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-27 | Tell a retina from other pictures by its dark corners, its area and its colour. | Share of the lit part outside a circle; a trained model. | Ordinary pictures fill their corners. The circle test missed wide pictures. The limits refuse 5 of 4,368 `old_train` photos. |
 | 2026-12-27 | Give Docker 2 GB, above the 1 GB target. | A limit of 1 GB. | A limit at the target would force the number instead of measuring it. |
 
+## Made while building phases 4 to 6
+
+| Date (UTC) | Decision | Options considered | Reason |
+|---|---|---|---|
+| 2026-12-27 | AWS stays free. The budget alert writes at the first cent of use, counted before credits. Set by Anurag. | A limit of 500 rupees a month. | The free plan charges nothing, but it ends in mid January 2027. |
+| 2026-12-27 | The model file may be kept in a private bucket and image store in Anurag's own AWS account. Agreed by Anurag. | Keep the weights on the laptop only. | The service cannot run on AWS without them. No photo goes there. |
+| 2026-12-27 | Remove everything and create it again before the first release. | Trust the script until the end. | A teardown that has never run is a guess. All 11 items went, and a separate check found nothing left. |
+| 2026-12-27 | Set up AWS with a short sign-in of the account owner. | A separate admin user. | No key is stored, and nothing more is left behind. The owner can do everything, so the release itself uses a role that can touch only this service. |
+| 2026-12-27 | Leave the drift thresholds as they are after the miss. | Raise them until the false alarms fit. | The rule was written first. Raising them now would only fit them to the test photos. |
+
 ## Made while building phase 2
 
 Choices inside the approved plan, made before any real photo was used for training.

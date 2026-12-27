@@ -14,7 +14,7 @@ import numpy as np
 
 from fundusq.features import measure_all
 from fundusq.files import sha256, write_report
-from fundusq.grades import called
+from fundusq.grades import REJECT_FLOOR, called
 from fundusq.network import Photos, Plan, load_trained, predict
 from fundusq.open_sets import load_gate
 from fundusq.phase2 import CHOSEN_NETWORK, SIMPLE_MODEL, Project, device, to_photos
@@ -31,7 +31,6 @@ from fundusq.simple import probabilities
 from fundusq.tracking import recorded
 
 # From docs/PROTOCOL.md, approved before any model was trained.
-REJECT_FLOOR = 0.85
 MIN_GAIN = 0.02
 
 FROZEN = Path("reports/phase2_frozen.json")
@@ -90,7 +89,7 @@ def run_freeze(project: Project) -> None:
             "file": model.file,
             "sha256": model.sha256,
             "reject_cutoff": cutoff,
-            "old_validation": _described(answers, project),
+            "old_validation": described(answers, project),
         }
     write_report(project.repo / FROZEN, frozen)
 
@@ -128,8 +127,8 @@ def run_gate(project: Project) -> None:
         "network_minus_simple": {
             name: {"value": network[name] - simple[name], "interval": gap[name]} for name in gap
         },
-        **{name: _described(found, project) for name, found in answers.items()},
-        "always_good": _described(baseline, project),
+        **{name: described(found, project) for name, found in answers.items()},
+        "always_good": described(baseline, project),
     }
     write_report(project.repo / RESULTS, results)
     for name, scores in (("simple", simple), ("network", network)):
@@ -162,7 +161,7 @@ def _sampling(project: Project) -> tuple[int, int]:
     return project.settings.bootstrap_samples, project.settings.seed
 
 
-def _described(answers: Answers, project: Project) -> dict[str, Any]:
+def described(answers: Answers, project: Project) -> dict[str, Any]:
     """Scores with intervals, and how many photos of each grade got each answer."""
     limits = intervals(answers, *_sampling(project))
     given = called(answers.probabilities, answers.cutoff)

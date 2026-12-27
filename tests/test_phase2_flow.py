@@ -13,7 +13,7 @@ import torch
 import uvicorn
 from conftest import draw_retina, git, save_photo
 
-from fundusq import cli, deploy, phase2
+from fundusq import cli, deploy, phase2, retrain
 from fundusq.files import sha256
 from fundusq.photos import prepared_folder
 from fundusq.service import create_app
@@ -55,19 +55,21 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     repo, work = tmp_path / "repo", tmp_path / "work"
     (repo / "data/ids").mkdir(parents=True)
     (work / "labels").mkdir(parents=True)
-    ids = [f"{n}_left" for n in range(1, 37)]
-    grades = np.arange(36) % 3
+    ids = [f"{n}_left" for n in range(1, 61)]
+    grades = np.arange(60) % 3
     for name, grade in zip(ids, grades, strict=True):
         image = draw_retina(int(name.split("_")[0]), 300, 300, (1.4, 0.7, 0.25)[grade])
         save_photo(name, image, tmp_path, prepared_folder(work, 512, 95))
     labels = pd.DataFrame({"image": [f"{name}.jpeg" for name in ids], "quality": grades})
     labels.to_csv(work / "labels/labels.csv")
     sets = ["old_train"] * 24 + ["old_validation"] * 9 + ["old_gate"] * 3
-    pd.DataFrame({"image_id": ids, "set": sets, "unit": range(36)}).to_csv(
+    for name in ("old_replay_threshold", "old_replay_check", "new_label_pool", "new_gate"):
+        sets += [name] * 6
+    pd.DataFrame({"image_id": ids, "set": sets, "unit": range(60)}).to_csv(
         repo / "data/ids/sets.csv", index=False
     )
     text = CONFIG.read_text(encoding="utf-8")
-    old = {"Label_EyeQ_train.csv": "labels.csv", "12543": "36"}
+    old = {"Label_EyeQ_train.csv": "labels.csv", "12543": "60"}
     old["34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480"] = sha256(
         (work / "labels/labels.csv").read_bytes()
     )
@@ -213,7 +215,52 @@ def test_a_model_goes_live_only_after_the_running_service_agrees(
         thread.join()
     live = registry.get_model_version_by_alias(deploy.REGISTERED, deploy.LIVE)
     assert str(live.version) == "1"
-    report = json.loads((repo / "reports/phase3_service.json").read_text())
+    report = json.loads((repo / "reports/service_v1.json").read_text())
     assert report["service_against_pytorch"]["photos"] + report["photos_refused"] == 9
     assert report["requests_timed"] == 7
     assert "_left" not in json.dumps(report)
+
+
+def test_retraining_waits_for_a_yes_and_the_gates_open_once(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = project / "repo"
+    for name in ("simple", "network", "freeze"):
+        step(project, name)
+    commit(repo)
+    step(project, "gate")
+    alert = {name: {"median_photos": photos} for name, photos in (("psi", 250), ("ks", None))}
+    drift = {
+        "model_version": "1",
+        "after_the_change": {"all_photos_from_the_new_group": alert},
+        "how_the_model_does": {},
+    }
+    (repo / "reports/phase5_drift.json").write_text(json.dumps(drift))
+    step(project, "request")
+    commit(repo)
+    for name in ("retrain", "promote"):
+        with pytest.raises(PermissionError, match="not been approved"):
+            step(project, name)
+
+    path = repo / "reports/phase6_request.json"
+    approved = {"approved_by": "a person", "approved_on": "2026-01-01"}
+    path.write_text(json.dumps({**json.loads(path.read_text()), **approved}))
+    commit(repo)
+    monkeypatch.setattr(retrain, "BUDGETS", (4, None))
+    monkeypatch.setattr(retrain, "ONE_IN", 2)
+    step(project, "retrain")
+    assert not (repo / "reports/phase6_results.json").exists()
+    with pytest.raises(RuntimeError, match="reports/"):
+        step(project, "promote")  # the candidates must be committed first
+    commit(repo)
+
+    step(project, "promote")
+    results = json.loads((repo / "reports/phase6_results.json").read_text())
+    assert [row["labels"] for row in results["candidates"]] == [4, 6]
+    assert results["photos"] == {"old_gate": 3, "new_gate": 6}
+    assert results["promoted_labels"] in {4, 6, None}
+    assert "_left" not in json.dumps(results)
+    commit(repo)
+    for name in ("retrain", "promote"):
+        with pytest.raises(RuntimeError, match="opened"):
+            step(project, name)

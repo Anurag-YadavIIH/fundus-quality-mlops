@@ -8,7 +8,7 @@ import pandas as pd
 
 FITTING = "old_train"
 CHOOSING = "old_validation"
-GATE = "old_gate"
+GATE, NEW_GATE = "old_gate", "new_gate"
 OPEN = {FITTING, CHOOSING}
 REPLAY = {CHOOSING, "old_replay_threshold", "old_replay_check", "new_label_pool"}
 
@@ -30,6 +30,11 @@ def load_replay(sets_file: Path, labels: pd.DataFrame, name: str) -> pd.DataFram
 def load_gate(sets_file: Path, labels: pd.DataFrame) -> pd.DataFrame:
     """Only for the gate step, which runs once, on frozen models."""
     return _load(sets_file, labels, GATE)
+
+
+def load_new_gate(sets_file: Path, labels: pd.DataFrame) -> pd.DataFrame:
+    """Only for the promotion step, which runs once, on frozen models."""
+    return _load(sets_file, labels, NEW_GATE)
 
 
 def _load(sets_file: Path, labels: pd.DataFrame, name: str) -> pd.DataFrame:

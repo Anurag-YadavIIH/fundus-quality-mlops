@@ -7,10 +7,10 @@ Updated at the end of every session. Last update: 2026-12-27.
 | Setup | Done | `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md`, this file | None |
 | 1. Data and protocol | Done | `docs/PROTOCOL.md`, `docs/DATA.md`, `data/ids/sets.csv`, `reports/phase1_counts.json`, 57 tests passing on Windows on synthetic photos | None |
 | 2. Two models | In progress. `old_gate` scored once, the network ships. End of phase review left | `docs/PHASE_2_PLAN.md`, `configs/phase2.toml`, `reports/phase2_frozen.json`, `reports/phase2_results.json`, runs in `D:/fundusq_work/mlflow.db` | The 3 interview questions. Question 1 was asked on 2026-12-27 and is still open |
-| 3. Registry and service | In progress. Plan approved on 2026-12-27 | `docs/PHASE_3_PLAN.md` | Export, registry, service, Docker |
-| 4. Automated deployment | Not started | | |
-| 5. Monitoring | Not started | | |
-| 6. Retraining | Not started | | |
+| 3. Registry and service | In progress. Model version 2 is registered. ONNX and PyTorch agree on 971 photos | `docs/PHASE_3_PLAN.md`, `src/fundusq/service.py`, `Dockerfile` | Build the image, compare the running service with PyTorch, measure time and memory. Not verified yet |
+| 4. Automated deployment | In progress. The empty AWS setup is live, and the teardown was tested on it. No service runs there | `docs/PHASE_4_PLAN.md`, `infra/`, `scripts/teardown.py`, `.github/workflows/release.yml` | Push, first release, blocked release, rollback. **AWS must be removed before mid January 2027, when the free plan ends** |
+| 5. Monitoring | In progress. Drift limits set and tested. **The alert misses its 5% false alarm rule** | `docs/PHASE_5_PLAN.md`, `reports/phase5_drift.json` | Prometheus and Grafana with the live service. Not verified yet |
+| 6. Retraining | Code written and tested on drawn photos. Nothing trained, `new_gate` closed | `docs/PHASE_6_PLAN.md`, `src/fundusq/retrain.py` | The request, then Anurag's yes |
 | 7. Finish | Not started | | |
 
 ## Done in the phase 1 run, 2026-12-24 to 2026-12-26

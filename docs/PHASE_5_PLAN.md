@@ -48,3 +48,42 @@ A photo that the service refuses has no numbers, so it does not enter a window. 
 - The windows come from 504 patients in each replay set. The interval shows what that means.
 - The window lives in the memory of one service process. It starts empty after a restart, and it would not work across several copies of the service.
 - `new_label_pool` is also the pool for retraining in phase 6. The gate and the locked sets stay closed.
+
+## What the run found, 2026-12-27
+
+Model version 2. The source is `reports/phase5_drift.json`. The thresholds were set once and were not changed after this.
+
+**The alert misses its own rule.** At most 5% of normal windows may alert.
+
+| | PSI | KS |
+|---|---|---|
+| False alarm rate (95% interval) | 14.1% (0.8% to 27.4%) | 6.0% (1.0% to 10.9%) |
+| Passes | No | No |
+
+The false alarm rate comes from 727 photos of 502 patients. The intervals are wide for that reason. Neither rules out a true rate of 5%, and for PSI it could also be over 25%. Most false PSI alerts come from one signal, the visible area (9.5% of the windows alone).
+
+**New photos until the first alert, median (95th percentile):**
+
+| Photos after the change | PSI | KS |
+|---|---|---|
+| All photos from the new group | 49 (78) | 68 (100) |
+| The same, with the old share of grades | 45 (75) | 68 (98) |
+| A quarter from the new group | 128 (196) | 204 (479) |
+| Normal photos only, so every alert is false | 579 (over 1,000) | over 1,000 (over 1,000) |
+
+With the whole traffic changed, both measures alert within 100 photos in nearly every stream. The service judges only every 50 photos, so it cannot be much faster. But in normal traffic PSI raises at least one false alert within 500 photos in 45.7% of the streams, and KS in 16.0%. One alert alone is weak evidence.
+
+The visible area is over its limit in most first alerts. That is how much of the square picture the retina fills, so it can come from how a photo was cropped.
+
+**Did the change do harm?**
+
+| | `old_replay_check` | `new_label_pool` |
+|---|---|---|
+| Macro F1 | 0.877 | 0.806 |
+| Accuracy | 0.928 | 0.909 |
+| Reject sensitivity | 0.881 | 0.969 |
+| Refused photos | 1 | 17 |
+
+Macro F1 is lower on the new group. Reject sensitivity is higher there. So the loss seems to be in telling the other grades apart, not in missed Reject photos. No interval was worked out for this difference. The gates in phase 6 do that.
+
+**What would come next (not done):** set the thresholds on more patients, or ask for two alerts in a row. Either needs fresh photos to be tested on, because `old_replay_check` has now been used.

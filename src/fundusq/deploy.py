@@ -32,7 +32,6 @@ from fundusq.phase2 import CHOSEN_NETWORK, Project
 from fundusq.tracking import recorded
 
 REGISTERED, LIVE = "fundus-quality", "production"
-REPORT = Path("reports/phase3_service.json")
 # From docs/PHASE_3_PLAN.md, approved before any of this was run.
 TOLERANCE = 1e-4
 WARM_UP, TIMED = 20, 500
@@ -178,12 +177,16 @@ def run_check(project: Project, originals: Path, url: str, container: str) -> No
         raise RuntimeError("the service gives grades that do not follow from its probabilities")
     timed = milliseconds[WARM_UP : WARM_UP + TIMED]
     p95, memory = float(np.quantile(timed, 0.95)), container_facts(container)
+    mlflow.set_tracking_uri(f"sqlite:///{(project.work / 'mlflow.db').as_posix()}")
+    registry = mlflow.MlflowClient()
+    tags = registry.get_model_version(REGISTERED, version).tags
     write_report(
-        project.repo / REPORT,
+        project.repo / f"reports/service_v{version}.json",
         {
             "set": "old_validation",
             "model_version": version,
             "model": asdict(about),
+            "weights_sha256": tags["weights_sha256"],
             "check_commit": source.commit,
             "onnx_file_sha256": sha256((folder / MODEL).read_bytes()),
             "service_against_pytorch": {**asdict(found), "passes": found.passes},
@@ -203,8 +206,7 @@ def run_check(project: Project, originals: Path, url: str, container: str) -> No
     )
     if not found.passes:
         raise RuntimeError(f"the service does not agree. Version {version} does not go live.")
-    mlflow.set_tracking_uri(f"sqlite:///{(project.work / 'mlflow.db').as_posix()}")
-    mlflow.MlflowClient().set_registered_model_alias(REGISTERED, LIVE, version)
+    registry.set_registered_model_alias(REGISTERED, LIVE, version)
     print(f"version {version} now has the alias {LIVE}")
 
 

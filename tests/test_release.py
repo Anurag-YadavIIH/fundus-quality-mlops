@@ -1,0 +1,84 @@
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from fundusq.files import sha256
+from fundusq.release import why_blocked
+
+RELEASE = {"model_version": "4", "model_sha256": "onnx", "weights_sha256": "weights"}
+
+
+def write(repo: Path, name: str, content: dict[str, Any]) -> None:
+    (repo / "reports").mkdir(exist_ok=True)
+    (repo / "reports" / name).write_text(json.dumps(content))
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    """A repository where this release may go."""
+    write(tmp_path, "phase2_frozen.json", {"models": {"network": {"sha256": "weights"}}})
+    frozen = sha256((tmp_path / "reports/phase2_frozen.json").read_bytes())
+    gate = {"reject_sensitivity": {"value": 0.88}}
+    write(
+        tmp_path,
+        "phase2_results.json",
+        {"ships": "network", "frozen_sha256": frozen, "network": gate},
+    )
+    service = {"model": {"sha256": "onnx"}, "weights_sha256": "weights"}
+    write(tmp_path, "service_v4.json", {**service, "service_against_pytorch": {"passes": True}})
+    return tmp_path
+
+
+def change(repo: Path, name: str, **new: Any) -> None:
+    path = repo / "reports" / name
+    path.write_text(json.dumps({**json.loads(path.read_text()), **new}))
+
+
+def test_the_model_that_won_the_gate_may_go(repo: Path) -> None:
+    assert why_blocked(RELEASE, repo) == []
+
+
+def test_a_model_without_reports_is_blocked(repo: Path) -> None:
+    other = {"model_version": "9", "model_sha256": "x", "weights_sha256": "y"}
+    reasons = " ".join(why_blocked(other, repo))
+    assert "no service check" in reasons
+    assert "no gate result" in reasons
+
+
+@pytest.mark.parametrize("part", ["model_sha256", "weights_sha256"])
+def test_a_swapped_file_is_blocked(repo: Path, part: str) -> None:
+    assert why_blocked({**RELEASE, part: "other"}, repo)
+
+
+def test_a_service_that_disagrees_is_blocked(repo: Path) -> None:
+    change(repo, "service_v4.json", service_against_pytorch={"passes": False})
+    assert why_blocked(RELEASE, repo) == ["the service does not agree with the original model"]
+
+
+def test_the_safety_floor_is_checked_again(repo: Path) -> None:
+    change(repo, "phase2_results.json", network={"reject_sensitivity": {"value": 0.84}})
+    assert "0.840" in why_blocked(RELEASE, repo)[0]
+
+
+def test_a_changed_freeze_or_no_winner_is_blocked(repo: Path) -> None:
+    change(repo, "phase2_results.json", frozen_sha256="other")
+    assert why_blocked(RELEASE, repo) == ["no gate result approves these weights"]
+    change(repo, "phase2_results.json", ships="none")
+    assert why_blocked(RELEASE, repo) == ["no gate result approves these weights"]
+
+
+@pytest.mark.parametrize(("rule", "blocked"), [(True, False), (False, True)])
+def test_a_retrained_model_needs_every_promotion_rule(
+    repo: Path, rule: bool, blocked: bool
+) -> None:
+    gate = {"reject_sensitivity": {"value": 0.9}}
+    row = {
+        "sha256": "new",
+        "rule": {"a": True, "b": rule},
+        "scores": {"old_gate": gate, "new_gate": gate},
+    }
+    write(repo, "phase6_results.json", {"candidates": [row]})
+    change(repo, "service_v4.json", weights_sha256="new")
+    assert bool(why_blocked({**RELEASE, "weights_sha256": "new"}, repo)) == blocked

@@ -42,6 +42,25 @@ release.json names a model version, its hash and the report that approved it
 - Logs are deleted after 7 days.
 - A budget alert is the first thing created. The teardown script is tested before the first release.
 
+## A limit of Lambda
+
+Lambda takes at most 6 MB for each request, and a photo grows by a third on the way in. So a photo over about 4.5 MB is refused on AWS, while the same service on the laptop takes 20 MB. None of the 12,543 photos of this project is that large. This is good enough to show releases and rollbacks. A real clinic system would send large photos through storage.
+
+## The free plan
+
+Added on 2026-12-27, before anything was created. The billing page says "Your free plan account does not get charged". It showed $139.61 in credits and 17 days left on 2026-12-27.
+
+From the AWS pages on [choosing a plan](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html), read on the same day:
+
+- The free plan makes no charges. Use beyond the monthly free amounts comes out of the credits.
+- It ends after six months, or when the credits run out. The account then closes. So everything here has to be finished, recorded and removed before mid January 2027.
+- Joining AWS Organizations, among other things, turns it into a paid plan. Nothing here does that.
+- Some services are left out. Whether each one that we need is allowed is **not verified** until the first apply.
+
+This makes the choice of Lambda firmer: a load balancer would use up credits every hour, also when nobody calls.
+
 ## The limit
+
+Set by Anurag on 2026-12-27: it stays free. No real money is spent. The budget alert writes at the first cent of use, counted before credits. Anything that would need the paid plan stops the work until Anurag says yes.
 
 A budget alert is a warning, not a stop. What really limits the cost is that nothing runs when nobody calls, the signature on the address, and the teardown on the same day.

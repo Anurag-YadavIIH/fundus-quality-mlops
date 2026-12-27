@@ -1,0 +1,6 @@
+{
+  "about": "resnet18_384px_rate0.0003_seed2_c2a2d3dfb7ea: trained, but never scored on the gate. Used to show a blocked release.",
+  "model_version": "none",
+  "model_sha256": "none",
+  "weights_sha256": "3ae8f56c2e4fc5fad724da99e3bbc7504e4b164f810c0d0f7b75608e1c0ef363"
+}

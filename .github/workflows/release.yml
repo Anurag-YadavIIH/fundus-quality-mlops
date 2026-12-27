@@ -1,0 +1,83 @@
+# See docs/PHASE_4_PLAN.md. Started by hand. The quality job blocks a bad release before
+# anything signs in to AWS.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: The model to release
+        default: releases/live.json
+      drill:
+        description: Break the model on purpose and skip the trial, to test the rollback
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: release # one at a time
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      - run: uv sync --locked --no-default-groups
+      - run: uv run --no-sync python -m fundusq.release "$FILE"
+        env:
+          FILE: ${{ inputs.file }}
+
+  release:
+    needs: [checks, quality]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # to sign in to AWS without a stored key
+    env:
+      FILE: ${{ inputs.file }}
+      DRILL: ${{ inputs.drill }}
+      REGISTRY: ${{ vars.AWS_REGISTRY }}
+      BUCKET: ${{ vars.AWS_MODEL_BUCKET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      - run: uv sync --locked
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_RELEASE_ROLE }}
+          aws-region: ap-south-1
+      - uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+      - name: Get the approved model and check its hash
+        run: |
+          VERSION=$(jq -r .model_version "$FILE")
+          aws s3 cp --recursive --no-progress "s3://$BUCKET/$VERSION/" release/model/
+          echo "$(jq -r .model_sha256 "$FILE")  release/model/model.onnx" | sha256sum --check
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "IMAGE=$REGISTRY:run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - if: inputs.drill
+        run: echo broken >> release/model/model.onnx
+      - name: Build and push the image
+        run: |
+          docker build --tag service .
+          docker build --provenance=false --build-arg SERVICE=service \
+            --file infra/release.Dockerfile --tag "$IMAGE" release
+          docker push "$IMAGE"
+      # The first run stops here, because the function is made from its image.
+      - if: vars.AWS_FUNCTION_READY == 'true'
+        run: uv run --no-sync python scripts/release.py "$IMAGE" "$VERSION"

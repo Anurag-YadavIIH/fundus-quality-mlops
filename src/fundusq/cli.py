@@ -3,6 +3,8 @@
 Phase 3: register, check.
 
 Phase 5: replay.
+
+Phase 6: request, retrain, promote.
 """
 
 from __future__ import annotations
@@ -108,6 +110,9 @@ def main(argv: list[str] | None = None) -> None:
     replay = steps.add_parser("replay", help="set the drift limits, once, and test them")
     replay.add_argument("--originals", type=Path, required=True, help="EyePACS photos, read only")
     replay.add_argument("--version", required=True, help="the registered model version")
+    steps.add_parser("request", help="write a retraining request from the drift report")
+    steps.add_parser("retrain", help="after approval: train one model for each label budget")
+    steps.add_parser("promote", help="score the live and the new models on both gates, once")
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -123,6 +128,15 @@ def main(argv: list[str] | None = None) -> None:
             from fundusq import gate, phase2
 
             project = phase2.open_project(config, args.phase2, args.work, Path.cwd())
+            if args.step in ("request", "retrain", "promote"):
+                from fundusq import retrain
+
+                {
+                    "request": retrain.run_request,
+                    "retrain": retrain.run_retrain,
+                    "promote": retrain.run_promotion,
+                }[args.step](project)
+                return
             if args.step == "replay":
                 from fundusq.replay import run_replay
 

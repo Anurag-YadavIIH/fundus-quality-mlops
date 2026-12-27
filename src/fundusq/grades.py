@@ -7,6 +7,7 @@ from numpy.typing import NDArray
 
 GRADES = ["Good", "Usable", "Reject"]
 REJECT = GRADES.index("Reject")
+REJECT_FLOOR = 0.85  # the safety floor in docs/PROTOCOL.md
 Numbers = NDArray[np.float64]
 Codes = NDArray[np.int64]
 
