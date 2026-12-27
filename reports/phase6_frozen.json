@@ -1,0 +1,54 @@
+{
+  "commit": "ce3a1b1fd2e0556e87d9764844539c9f3ef763ab",
+  "sets_sha256": "b4bc3b3aed9ac5712de269f1fc68bc66cc4c20833d2a94aaabc4b2df4eadf93c",
+  "labels_sha256": "34f39f8923f62a13fcaeccef7e5da7ec607b45805e7736042fa274b2731b9480",
+  "settings_sha256": "d5cd8d52ae83d1d4cdf4a0acdc61e3de8849347118cb76a1f852a7ebcc9117fc",
+  "prepared": "prepared_v1_512px_q95",
+  "candidates": [
+    {
+      "labels": 99,
+      "labels_for_choosing": 21,
+      "file": "models/resnet18_384px_rate0.0003_seed1_eb72ead8954c/best.pt",
+      "sha256": "cc0305c2dbbfeed4aba68c239b39b0e0de6a425137565332c6d2af800c3dc6bc",
+      "best_epoch": 6,
+      "reject_cutoff": 0.25194205107523915
+    },
+    {
+      "labels": 200,
+      "labels_for_choosing": 41,
+      "file": "models/resnet18_384px_rate0.0003_seed1_f7cdd46e4c0d/best.pt",
+      "sha256": "e6a0d17936c4bc8a34d522dc75d6de712f83a0aceb907e03c03695c7ab922962",
+      "best_epoch": 12,
+      "reject_cutoff": 0.4401775361976956
+    },
+    {
+      "labels": 399,
+      "labels_for_choosing": 80,
+      "file": "models/resnet18_384px_rate0.0003_seed1_c9b959b5fcc0/best.pt",
+      "sha256": "5341c88c7d3a45a993273219f2329359a402099300d0c2147083242a995d0e7a",
+      "best_epoch": 14,
+      "reject_cutoff": 0.3716251675204105
+    },
+    {
+      "labels": 799,
+      "labels_for_choosing": 160,
+      "file": "models/resnet18_384px_rate0.0003_seed1_788ade8ae0ab/best.pt",
+      "sha256": "d627f8da780f15aa2a8200342ae7ef3de767db719f7c10e28ad4c6c5acf9ff4f",
+      "best_epoch": 13,
+      "reject_cutoff": 0.43049897857478986
+    },
+    {
+      "labels": 1397,
+      "labels_for_choosing": 285,
+      "file": "models/resnet18_384px_rate0.0003_seed1_1f183acf6297/best.pt",
+      "sha256": "e362073f465d5e24091d0c016b1d5d656a8fd7bb55303ad8147b32216c648ef0",
+      "best_epoch": 6,
+      "reject_cutoff": 0.4291153973001411
+    }
+  ],
+  "live_with_a_new_cutoff": {
+    "file": "models/resnet18_384px_rate0.0003_seed1_304357f1c1ab/best.pt",
+    "sha256": "964941fc1e587e84249a38514d45434d8fec848df7365cca41da39a396ed100e",
+    "reject_cutoff": 0.5768439415707589
+  }
+}
