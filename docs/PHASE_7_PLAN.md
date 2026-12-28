@@ -31,3 +31,36 @@ Two sets have never been scored by any model of this project: `old_locked_test` 
 3. Collect the evidence, then remove everything from AWS and record it.
 4. README, with the diagram, costs, limits and "How this was built". Anurag reads the draft before it is committed.
 5. Going public needs its own yes, a licence, and a scan of the full history.
+
+## What the locked test showed, 2026-12-28
+
+Opened once, after Anurag's yes, from commit `beb7a85`. The source is `reports/phase7_locked_test.json`. Changes are paired, with 95% intervals.
+
+| | Version 2 | Version 3 | Change |
+|---|---|---|---|
+| **New group**, 698 photos of 479 patients | | | |
+| Macro F1 | 0.799 | 0.867 | +0.068 (0.030 to 0.110) |
+| Reject sensitivity | 0.909 | 0.868 | -0.041 (-0.072 to -0.016) |
+| Accuracy | 0.901 | 0.928 | +0.027 (0.009 to 0.047) |
+| Brier score, lower is better | 0.134 | 0.108 | -0.027 (-0.047 to -0.007) |
+| Calibration error, lower is better | 0.028 | 0.023 | -0.005 (-0.022 to 0.009) |
+| **Old groups**, 1,456 photos of 997 patients | | | |
+| Macro F1 | 0.885 | 0.890 | +0.005 (-0.012 to 0.022) |
+| Reject sensitivity | 0.881 | 0.885 | +0.004 (-0.024 to 0.032) |
+| Accuracy | 0.931 | 0.933 | +0.002 (-0.008 to 0.012) |
+| Brier score, lower is better | 0.106 | 0.103 | -0.003 (-0.012 to 0.006) |
+| Calibration error, lower is better | 0.025 | 0.020 | -0.005 (-0.013 to 0.007) |
+
+By the rules written before:
+
+- **The gain holds.** Macro F1 on the new group is up and the interval is above zero.
+- **The old groups are unharmed.** The lower end of the interval is -0.012, over the limit of -0.05.
+- **No rollback.** Reject sensitivity is 0.868 on the new group and 0.885 on the old ones. Both are over 0.80 and over the floor of 0.85.
+
+What to keep in mind:
+
+- **The retraining has a cost.** Version 3 caught 171 of the 197 Reject photos in the new group and version 2 caught 179. The interval is wholly below zero, and the gate showed the same direction. In a clinic a missed Reject photo may matter more than a better average, and macro F1 does not weigh that.
+- **The floor is passed, but not with certainty.** The interval for Reject sensitivity on the new group is 0.820 to 0.915.
+- **Both versions scored lower here than on `new_gate`**, by about 0.04 in macro F1. The gate score of the winner was a little hopeful, as expected. The size of the gain was not.
+- **The gain comes from Usable photos.** Version 3 got 56 of 75 right and version 2 got 37.
+- This does not explain why 1,397 labels did worse than 799 at the gate. That model was not tested here.
