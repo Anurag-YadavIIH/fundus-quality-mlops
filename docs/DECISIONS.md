@@ -59,6 +59,7 @@ One row per decision. "Agreed" means Anurag said yes or wrote it in the brief. "
 | 2026-12-27 | Leave the drift thresholds as they are after the miss. | Raise them until the false alarms fit. | The rule was written first. Raising them now would only fit them to the test photos. |
 | 2026-12-27 | A release also checks the Reject cut-off and the drift limits, not only the model file. Found in the review before the first release. | Check the model file only. | The cut-off decides how many Reject photos are caught. A changed one would have passed unseen. |
 | 2026-12-27 | A live check that cannot finish counts as failed, and the release rolls back. Found in the same review. | Stop with an error. | Stopping there would leave an unchecked release live. |
+| 2026-12-28 | The code is under the MIT licence and the repository becomes public. Agreed by Anurag. | Keep it private; no licence. | The Kaggle rules count public code as MIT. The photos, grades and models are not in it. |
 
 ## Made while building phase 2
 

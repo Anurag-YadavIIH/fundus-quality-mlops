@@ -196,7 +196,7 @@ I set the question, the rules and the scope, judged the unclear photo pairs by e
 - **Photos:** provided by EyePACS, LLC through Kaggle. They may not be shared, so none are in this repository. Cuadros J, Bresnick G. *EyePACS: An Adaptable Telemedicine System for Diabetic Retinopathy Screening.* Journal of Diabetes Science and Technology. 2009;3(3):509-516.
 - **Grades:** from [EyeQ](https://github.com/HzFu/EyeQ), under CC BY-NC-SA 4.0, for non-commercial use. Fu H, Wang B, Shen J, Cui S, Xu Y, Liu J, Shao L. *[Evaluation of Retinal Image Quality Assessment Networks in Different Color-spaces](https://arxiv.org/abs/1907.05345).* MICCAI 2019.
 - **Earlier work:** some data checks and feature ideas come from my [retinal-dataset-audit](https://github.com/Anurag-YadavIIH/retinal-dataset-audit) project.
-- **Licence:** none has been chosen for this code yet. The data terms above allow non-commercial research only.
+- **Licence:** the code is under the [MIT licence](LICENSE). It does not cover the photos or the grades. Their own terms, above, allow non-commercial use only.
 
 ## Contact
 

@@ -11,7 +11,7 @@ Updated at the end of every session. Last update: 2026-12-28.
 | 4. Automated deployment | Done, except the questions. Released from GitHub without a stored key, one release blocked, one rolled back. **Removed from AWS on 2026-12-28, nothing is left** | `docs/PHASE_4_PLAN.md`, `reports/phase7_aws.json` | 3 interview questions |
 | 5. Monitoring | Done, except the questions. **The alert misses its 5% false alarm rule**: 14.1% for PSI, 6.0% for KS. One live run with the dashboard worked | `docs/PHASE_5_PLAN.md`, `reports/phase5_drift.json`, `reports/phase5_live.json` | 3 interview questions |
 | 6. Retraining | Done, except the questions. Both gates opened once. The model with 799 new labels passed and is live as version 3. It may partly be luck, see the plan | `docs/PHASE_6_PLAN.md`, `reports/phase6_results.json`, `reports/service_v3.json`, `reports/drift_v3.json` | 3 interview questions |
-| 7. Finish | Locked test opened once: the gain holds. AWS removed. README rewritten. Code review done, 5 problems fixed. Clean-up and security check done | `docs/PHASE_7_PLAN.md`, `reports/phase7_locked_test.json`, `README.md` | A licence and Anurag's yes before going public. The interview questions |
+| 7. Finish | Locked test opened once: the gain holds. AWS removed. README rewritten. Code review done, 5 problems fixed. Clean-up and security check done. MIT licence, and Anurag's yes to a public repository | `docs/PHASE_7_PLAN.md`, `reports/phase7_locked_test.json`, `README.md` | The interview questions |
 
 ## Done in the phase 1 run, 2026-12-24 to 2026-12-26
 
@@ -68,7 +68,7 @@ Anurag said yes, and `old_gate` was scored once with the frozen models: 1,456 ph
 
 ### On GitHub, 2026-12-27
 
-- The repository is private: https://github.com/Anurag-YadavIIH/fundus-quality-mlops
+- The repository was private at first: https://github.com/Anurag-YadavIIH/fundus-quality-mlops
 - The first CI run passed on Linux and Windows: format, lint, type check and tests.
 - Before the push, the files and the full history were searched for photos, grades, model files, secrets and personal paths. None was found.
 - A read of the phase 2 code after the gate found no bug that changes a result.

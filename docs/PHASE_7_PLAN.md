@@ -81,4 +81,6 @@ What to keep in mind:
 
 A scan finds what it looks for. It is not a proof that nothing is there.
 
-**Licence.** Not chosen yet. The Kaggle rules say that code shared in public counts as MIT licensed, see `docs/DATA.md`.
+A second look at the whole code, just before going public, searched for unsafe loading of files, commands built from outside input, and keys in the code. It found nothing that can be exploited.
+
+**Licence and going public.** On 2026-12-28 Anurag chose the MIT licence for the code and said yes to a public repository. The Kaggle rules say that code shared in public counts as MIT licensed anyway, see `docs/DATA.md`. The photos and the EyeQ grades keep their own terms. The trained models stay private.
