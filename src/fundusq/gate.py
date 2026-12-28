@@ -15,9 +15,9 @@ import numpy as np
 from fundusq.features import measure_all
 from fundusq.files import sha256, write_report
 from fundusq.grades import REJECT_FLOOR, called
-from fundusq.network import Photos, Plan, load_trained, predict
+from fundusq.network import Photos, load_trained, predict
 from fundusq.open_sets import load_gate
-from fundusq.phase2 import CHOSEN_NETWORK, SIMPLE_MODEL, Project, device, to_photos
+from fundusq.phase2 import SIMPLE_MODEL, Project, chosen_network, device, to_photos
 from fundusq.scores import (
     GRADES,
     Answers,
@@ -49,10 +49,9 @@ class Model:
 
 def load_models(project: Project) -> dict[str, Model]:
     tree = joblib.load(project.work / SIMPLE_MODEL)
-    chosen = json.loads((project.work / CHOSEN_NETWORK).read_text())
-    plan = Plan(**chosen["plan"])
+    plan, chosen = chosen_network(project)
     place = device()
-    network = load_trained(project.work / chosen["file"], place)
+    network = load_trained(project.work / chosen, place)
 
     def hash_of(file: str) -> str:
         return sha256((project.work / file).read_bytes())
@@ -65,8 +64,8 @@ def load_models(project: Project) -> dict[str, Model]:
             lambda photos: probabilities(tree, measure_all(photos.ids, project.prepared)),
         ),
         "network": Model(
-            chosen["file"],
-            hash_of(chosen["file"]),
+            chosen,
+            hash_of(chosen),
             plan.name,
             lambda photos: predict(network, photos, project.prepared, plan, place),
         ),
@@ -145,6 +144,14 @@ def choose_model(simple: dict[str, float], network: dict[str, float], low: float
         return "network" if network_passes else "none"
     clearly_better = network["macro_f1"] - simple["macro_f1"] >= MIN_GAIN and low > 0
     return "network" if network_passes and clearly_better else "simple"
+
+
+def frozen_file(kept: dict[str, Any], project: Project) -> Path:
+    """The weights of one frozen model. Refuses a file that has changed."""
+    path: Path = project.work / kept["file"]
+    if sha256(path.read_bytes()) != kept["sha256"]:
+        raise RuntimeError(f"changed since the freeze: {kept['file']}")
+    return path
 
 
 def check_frozen(frozen: dict[str, Any], models: dict[str, Model], project: Project) -> None:

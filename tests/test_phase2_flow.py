@@ -1,6 +1,7 @@
 """The phase 2 steps on drawn photos, on the CPU."""
 
 import json
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -50,16 +51,18 @@ def commit(repo: Path) -> None:
     git(repo, "commit", "-q", "-m", "all")
 
 
-@pytest.fixture
-def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    repo, work = tmp_path / "repo", tmp_path / "work"
+@pytest.fixture(scope="module")
+def drawn(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The drawn photos, their grades and a repository. Each test gets a copy."""
+    base = tmp_path_factory.mktemp("drawn")
+    repo, work = base / "repo", base / "work"
     (repo / "data/ids").mkdir(parents=True)
     (work / "labels").mkdir(parents=True)
     ids = [f"{n}_left" for n in range(1, 73)]
     grades = np.arange(72) % 3
     for name, grade in zip(ids, grades, strict=True):
         image = draw_retina(int(name.split("_")[0]), 300, 300, (1.4, 0.7, 0.25)[grade])
-        save_photo(name, image, tmp_path, prepared_folder(work, 512, 95))
+        save_photo(name, image, base, prepared_folder(work, 512, 95))
     labels = pd.DataFrame({"image": [f"{name}.jpeg" for name in ids], "quality": grades})
     labels.to_csv(work / "labels/labels.csv")
     sets = ["old_train"] * 24 + ["old_validation"] * 9 + ["old_gate"] * 3
@@ -81,8 +84,39 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (repo / "phase2.toml").write_text(SETTINGS, encoding="utf-8")
     git(repo, "init", "-q")
     commit(repo)
-    monkeypatch.chdir(repo)
+    return base
+
+
+def enter(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(project / "repo")
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+
+
+@pytest.fixture(scope="module")
+def trained(drawn: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Both models, trained and frozen once for all tests. The freeze is not committed."""
+    base = tmp_path_factory.mktemp("trained")
+    shutil.copytree(drawn, base, dirs_exist_ok=True)
+    with pytest.MonkeyPatch.context() as patch:
+        enter(base, patch)
+        for name in ("simple", "network", "freeze"):
+            step(base, name)
+    return base
+
+
+@pytest.fixture
+def project(drawn: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    shutil.copytree(drawn, tmp_path, dirs_exist_ok=True)
+    enter(tmp_path, monkeypatch)
+    return tmp_path
+
+
+@pytest.fixture
+def frozen(trained: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    # The run records hold the full path of the first copy, so each test starts new ones.
+    left_out = shutil.ignore_patterns("last.pt", "mlflow.db", "mlartifacts")
+    shutil.copytree(trained, tmp_path, dirs_exist_ok=True, ignore=left_out)
+    enter(tmp_path, monkeypatch)
     return tmp_path
 
 
@@ -138,11 +172,8 @@ def test_uncommitted_code_stops_a_run_that_counts(project: Path, name: str) -> N
         step(project, name)
 
 
-def test_the_gate_opens_once_and_only_for_frozen_models(project: Path) -> None:
-    repo, work = project / "repo", project / "work"
-    step(project, "simple")
-    step(project, "network")
-    step(project, "freeze")
+def test_the_gate_opens_once_and_only_for_frozen_models(frozen: Path) -> None:
+    project, repo, work = frozen, frozen / "repo", frozen / "work"
     with pytest.raises(RuntimeError, match="reports/"):
         step(project, "gate")  # the freeze must be committed first
     commit(repo)
@@ -168,11 +199,9 @@ def test_the_gate_opens_once_and_only_for_frozen_models(project: Path) -> None:
 
 
 def test_a_model_goes_live_only_after_the_running_service_agrees(
-    project: Path, monkeypatch: pytest.MonkeyPatch
+    frozen: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    repo, work = project / "repo", project / "work"
-    for name in ("simple", "network", "freeze"):
-        step(project, name)
+    project, repo, work = frozen, frozen / "repo", frozen / "work"
     commit(repo)
     step(project, "gate")
     results = repo / "reports/phase2_results.json"
@@ -223,11 +252,9 @@ def test_a_model_goes_live_only_after_the_running_service_agrees(
 
 
 def test_retraining_waits_for_a_yes_and_the_gates_open_once(
-    project: Path, monkeypatch: pytest.MonkeyPatch
+    frozen: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    repo = project / "repo"
-    for name in ("simple", "network", "freeze"):
-        step(project, name)
+    project, repo = frozen, frozen / "repo"
     commit(repo)
     step(project, "gate")
     alert = {name: {"median_photos": photos} for name, photos in (("psi", 250), ("ks", None))}

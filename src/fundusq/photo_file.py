@@ -53,7 +53,7 @@ def stated_size(data: bytes) -> tuple[int, int] | None:
 
 def decode(data: bytes) -> Image | None:
     image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    return None if image is None else image.astype(np.uint8)
+    return None if image is None else image.astype(np.uint8, copy=False)
 
 
 def encode(image: Image, quality: int) -> bytes:

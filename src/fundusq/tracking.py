@@ -37,10 +37,14 @@ def clean_commit(repo: Path) -> str:
     return git("rev-parse", "HEAD")
 
 
+def use_store(work: Path) -> None:
+    mlflow.set_tracking_uri(f"sqlite:///{(work / 'mlflow.db').as_posix()}")
+
+
 @contextmanager
 def recorded(work: Path, name: str, source: Source, settings: Mapping[str, Any]) -> Iterator[None]:
     """One MLflow run. Inside it, use the usual mlflow.log_metric and mlflow.log_artifact."""
-    mlflow.set_tracking_uri(f"sqlite:///{(work / 'mlflow.db').as_posix()}")
+    use_store(work)
     if mlflow.get_experiment_by_name(EXPERIMENT) is None:
         # Without this, MLflow puts files in the current folder, which is the repo.
         mlflow.create_experiment(EXPERIMENT, (work / "mlartifacts").resolve().as_uri())

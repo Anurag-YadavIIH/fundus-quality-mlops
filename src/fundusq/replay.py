@@ -29,7 +29,7 @@ from fundusq.grader import DRIFT, Grader, RefusedError
 from fundusq.grades import GRADES, Codes, Numbers
 from fundusq.open_sets import CHOOSING, load_replay
 from fundusq.phase2 import Project
-from fundusq.scores import codes
+from fundusq.scores import Answers, codes, score
 
 THRESHOLD, CHECK, NEW = "old_replay_threshold", "old_replay_check", "new_label_pool"
 SETS = (CHOOSING, THRESHOLD, CHECK, NEW)
@@ -207,18 +207,13 @@ def _by_signal(over: NDArray[np.bool_]) -> dict[str, float]:
 
 def _harm(photos: Scored) -> dict[str, Any]:
     given = photos.rows[:, GRADE].astype(int)
-    f1 = []
-    for g in range(len(GRADES)):
-        right = ((given == g) & (photos.truth == g)).sum()
-        f1.append(2 * right / max(1, (given == g).sum() + (photos.truth == g).sum()))
-    rejects = photos.truth == GRADES.index("Reject")
+    # Only the grade was kept, so it gets all of the probability.
+    found = score(Answers(photos.truth, photos.units, np.eye(len(GRADES))[given]))
     return {
         "photos": len(given),
         "patient_units": len(np.unique(photos.units)),
         "refused": photos.refused,
-        "macro_f1": float(np.mean(f1)),
-        "reject_sensitivity": float((given[rejects] == GRADES.index("Reject")).mean()),
-        "accuracy": float((given == photos.truth).mean()),
+        **{name: found[name] for name in ("macro_f1", "reject_sensitivity", "accuracy")},
         "share_of_each_grade": np.bincount(photos.truth, minlength=len(GRADES)).tolist(),
     }
 

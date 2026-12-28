@@ -8,9 +8,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from fundusq.grades import REJECT_FLOOR
+
 RESULTS = Path("reports/phase7_locked_test.json")
 FIGURES = Path("docs/figures")
-FLOOR = 0.85  # the safety floor in docs/PROTOCOL.md
 
 THEMES = {
     "light": {
@@ -65,14 +66,14 @@ def draw(results: dict, theme: dict[str, str]) -> str:
             f'<text x="{x}" y="490" font-size="12" text-anchor="middle" fill="{soft}">'
             f"{value:.2f}</text>"
         )
-    floor = across(FLOOR)
+    floor = across(REJECT_FLOOR)
     for top in (top for _, measure, _, top in GROUPS if measure == "reject_sensitivity"):
         parts.append(
             f'<line x1="{floor}" y1="{top - 8}" x2="{floor}" y2="{top + 66}" stroke="{soft}" '
             f'stroke-width="1.5" stroke-dasharray="6 4"/>'
             f'<text x="{floor}" y="{top + 80}" font-size="12" text-anchor="middle" fill="{soft}" '
             f'stroke="{theme["surface"]}" stroke-width="5" paint-order="stroke">'
-            f"Safety floor {FLOOR}</text>"
+            f"Safety floor {REJECT_FLOOR}</text>"
         )
     for group, measure, title, top in GROUPS:
         parts.append(

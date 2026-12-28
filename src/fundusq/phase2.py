@@ -124,6 +124,12 @@ def run_simple(project: Project) -> None:
     print(f"chosen: {winner.candidate}\n{scores}")
 
 
+def chosen_network(project: Project) -> tuple[Plan, str]:
+    """What `run_network` chose: its settings, and its file inside the work folder."""
+    chosen = json.loads((project.work / CHOSEN_NETWORK).read_text())
+    return Plan(**chosen["plan"]), chosen["file"]
+
+
 def run_network(project: Project) -> None:
     """Train every setting with the first seed, then the best setting with the other seeds."""
     source = project.source()

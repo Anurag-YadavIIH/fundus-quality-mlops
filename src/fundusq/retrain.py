@@ -14,11 +14,11 @@ import numpy as np
 from numpy.typing import NDArray
 
 from fundusq.files import sha256, write_report
-from fundusq.gate import FROZEN, described
+from fundusq.gate import FROZEN, described, frozen_file
 from fundusq.grades import REJECT_FLOOR
-from fundusq.network import Photos, Plan, load_trained, predict, train
+from fundusq.network import Photos, load_trained, predict, train
 from fundusq.open_sets import GATE, NEW_GATE, load_gate, load_new_gate, load_replay
-from fundusq.phase2 import CHOSEN_NETWORK, Project, device, to_photos
+from fundusq.phase2 import Project, chosen_network, device, to_photos
 from fundusq.replay import NEW
 from fundusq.replay import REPORT as DRIFT_REPORT
 from fundusq.scores import Answers, choose_cutoff, paired_difference, score
@@ -92,21 +92,19 @@ def run_request(project: Project) -> None:
     )
 
 
-def _approved(project: Project) -> dict[str, Any]:
-    request: dict[str, Any] = json.loads((project.repo / REQUEST).read_text())
+def _check_approved(project: Project) -> None:
+    request = json.loads((project.repo / REQUEST).read_text())
     if not request["approved_by"] or not request["approved_on"]:
         raise PermissionError(f"{REQUEST} has not been approved")
-    return request
 
 
 def run_retrain(project: Project) -> None:
     """Train one candidate for each budget and freeze them all. The gates stay closed."""
     source = project.source()
-    _approved(project)
+    _check_approved(project)
     if (project.repo / RESULTS).exists():
         raise RuntimeError("the gates have been opened. The candidates may not change now.")
-    chosen = json.loads((project.work / CHOSEN_NETWORK).read_text())
-    plan, place = Plan(**chosen["plan"]), device()
+    (plan, chosen), place = chosen_network(project), device()
     pool = to_photos(load_replay(project.sets_file, project.labels, NEW))
     frozen: dict[str, Any] = {"commit": source.commit, **project.hashes, "candidates": []}
     revealed = [reveal(pool, budget, project.settings.seed) for budget in BUDGETS]
@@ -139,11 +137,11 @@ def run_retrain(project: Project) -> None:
         with recorded(project.work, f"retrain: {labels.budget} labels", source, about):
             mlflow.log_metrics(score(Answers(choosing.truth, choosing.units, given, cutoff)))
     everything = together(project.choosing, pool)
-    live = load_trained(project.work / chosen["file"], place)
+    live = load_trained(project.work / chosen, place)
     given = predict(live, everything, project.prepared, plan, place)
     frozen["live_with_a_new_cutoff"] = {
-        "file": chosen["file"],
-        "sha256": sha256((project.work / chosen["file"]).read_bytes()),
+        "file": chosen,
+        "sha256": sha256((project.work / chosen).read_bytes()),
         "reject_cutoff": choose_cutoff(everything.truth, given, project.settings.reject_target),
     }
     write_report(project.repo / CANDIDATES, frozen)
@@ -164,10 +162,8 @@ def passes(after: dict[str, Any], change: dict[str, Any]) -> dict[str, bool]:
 
 def ask(one: dict[str, Any], sets: Mapping[str, Photos], project: Project) -> dict[str, Answers]:
     """The answers of one frozen model on each set."""
-    path = project.work / one["file"]
-    if sha256(path.read_bytes()) != one["sha256"]:
-        raise RuntimeError(f"changed since the freeze: {one['file']}")
-    plan = Plan(**json.loads((project.work / CHOSEN_NETWORK).read_text())["plan"])
+    path = frozen_file(one, project)
+    plan, _ = chosen_network(project)
     place = device()
     network = load_trained(path, place)
     return {
@@ -202,15 +198,14 @@ def change(
 def run_promotion(project: Project) -> None:
     """Score the live model and every frozen candidate on both gates. Once."""
     source = project.source()
-    _approved(project)
+    _check_approved(project)
     if (project.repo / RESULTS).exists():
         raise RuntimeError(f"the gates were already opened. See {RESULTS}.")
     frozen = json.loads((project.repo / CANDIDATES).read_text())
     kept = json.loads((project.repo / FROZEN).read_text())["models"]["network"]
     everyone = [kept, *frozen["candidates"], frozen["live_with_a_new_cutoff"]]
     for one in everyone:
-        if sha256((project.work / one["file"]).read_bytes()) != one["sha256"]:
-            raise RuntimeError(f"changed since the freeze: {one['file']}")
+        frozen_file(one, project)
 
     gates = {
         GATE: to_photos(load_gate(project.sets_file, project.labels)),
@@ -248,3 +243,13 @@ def run_promotion(project: Project) -> None:
         },
     )
     print(f"promoted: {winner['labels'] if winner else 'none'}")
+
+
+def promoted(project: Project) -> dict[str, Any]:
+    """The candidate that won in `run_promotion`."""
+    results = json.loads((project.repo / RESULTS).read_text())
+    labels = results["promoted_labels"]
+    if labels is None:
+        raise RuntimeError(f"nothing was promoted. See {RESULTS}.")
+    row: dict[str, Any] = next(one for one in results["candidates"] if one["labels"] == labels)
+    return row

@@ -1,5 +1,6 @@
 """The service with a tiny random network, exported as the real one is."""
 
+import functools
 import json
 import logging
 import subprocess
@@ -157,7 +158,11 @@ def test_the_service_loads_no_training_package() -> None:
     assert done.stdout.strip() == "[]"
 
 
-def test_the_metrics_show_drift_and_no_names(folder: Path, tmp_path: Path) -> None:
+def test_the_metrics_show_drift_and_no_names(
+    folder: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The same photo is sent every time, so it is graded once.
+    monkeypatch.setattr(Grader, "grade", functools.cache(Grader.grade))
     for name in ("model.json", "model.onnx"):
         (tmp_path / name).write_bytes((folder / name).read_bytes())
     # Any change is over a limit of 0, and nothing is over a limit of 9.

@@ -24,12 +24,12 @@ from fundusq.client import send
 from fundusq.config import Config
 from fundusq.duplicates import read_prepared
 from fundusq.files import sha256, write_csv, write_report
-from fundusq.gate import FROZEN, RESULTS, check_frozen, load_models
+from fundusq.gate import FROZEN, RESULTS, check_frozen, frozen_file, load_models
 from fundusq.grader import MODEL, About, OnnxModel, package
 from fundusq.grades import GRADES, REJECT, Numbers, called
-from fundusq.network import Plan, load_trained, predict, ready
-from fundusq.phase2 import CHOSEN_NETWORK, Project
-from fundusq.tracking import recorded
+from fundusq.network import load_trained, predict, ready
+from fundusq.phase2 import Project, chosen_network
+from fundusq.tracking import recorded, use_store
 
 REGISTERED, LIVE = "fundus-quality", "production"
 # From docs/PHASE_3_PLAN.md, approved before any of this was run.
@@ -94,34 +94,28 @@ def compare(reference: Numbers, given: Numbers, cutoff: float) -> Agreement:
 
 def _winner(project: Project) -> dict[str, Any]:
     """The model that won the last gate: its kind, file, hash and cut-off."""
-    retrained = project.repo / retrain.RESULTS
     results = json.loads((project.repo / RESULTS).read_text())
-    frozen_file = (project.repo / FROZEN).read_bytes()
-    if results["frozen_sha256"] != sha256(frozen_file):
+    freeze = (project.repo / FROZEN).read_bytes()
+    if results["frozen_sha256"] != sha256(freeze):
         raise RuntimeError(f"{FROZEN} is not the file that the gate used")
     if results["ships"] != "network":
         raise NotImplementedError(f"only the network can be served, not: {results['ships']}")
-    frozen = json.loads(frozen_file)
+    frozen = json.loads(freeze)
     kept: dict[str, Any] = frozen["models"]["network"]
-    if not retrained.exists():
+    if not (project.repo / retrain.RESULTS).exists():
         check_frozen(frozen, load_models(project), project)
         return kept
 
-    promotion = json.loads(retrained.read_text())
-    labels = promotion["promoted_labels"]
-    if labels is None:
-        raise RuntimeError(f"nothing was promoted. See {retrain.RESULTS}.")
-    row = next(one for one in promotion["candidates"] if one["labels"] == labels)
-    if sha256((project.work / row["file"]).read_bytes()) != row["sha256"]:
-        raise RuntimeError(f"changed since the freeze: {row['file']}")
-    return {**row, "kind": f"{kept['kind']}_{labels}_new_labels"}
+    row = retrain.promoted(project)
+    frozen_file(row, project)
+    return {**row, "kind": f"{kept['kind']}_{row['labels']}_new_labels"}
 
 
 def run_register(project: Project, config: Config) -> None:
     """Export the model that ships, check it, and add it to the registry without an alias."""
     source = project.source()
     kept = _winner(project)
-    plan = Plan(**json.loads((project.work / CHOSEN_NETWORK).read_text())["plan"])
+    plan, _ = chosen_network(project)
     cpu = torch.device("cpu")
     network = load_trained(project.work / kept["file"], cpu)
     data = to_onnx(network, plan.size)
@@ -193,7 +187,7 @@ def run_check(project: Project, originals: Path, url: str, container: str) -> No
         raise RuntimeError("the service gives grades that do not follow from its probabilities")
     timed = milliseconds[WARM_UP : WARM_UP + TIMED]
     p95, memory = float(np.quantile(timed, 0.95)), container_facts(container)
-    mlflow.set_tracking_uri(f"sqlite:///{(project.work / 'mlflow.db').as_posix()}")
+    use_store(project.work)
     registry = mlflow.MlflowClient()
     tags = registry.get_model_version(REGISTERED, version).tags
     write_report(

@@ -10,7 +10,7 @@ import numpy as np
 
 from fundusq import retrain
 from fundusq.files import sha256, write_report
-from fundusq.gate import FROZEN
+from fundusq.gate import FROZEN, frozen_file
 from fundusq.open_sets import load_locked
 from fundusq.phase2 import Project, to_photos
 
@@ -25,17 +25,11 @@ def run_locked(project: Project, approved_by: str) -> None:
     if (project.repo / RESULTS).exists():
         raise RuntimeError(f"the locked test was already opened. See {RESULTS}.")
     before = json.loads((project.repo / FROZEN).read_text())["models"]["network"]
-    promotion_file = (project.repo / retrain.RESULTS).read_bytes()
-    promotion = json.loads(promotion_file)
-    labels = promotion["promoted_labels"]
-    if labels is None:
-        raise RuntimeError(f"nothing was promoted. See {retrain.RESULTS}.")
-    after = next(one for one in promotion["candidates"] if one["labels"] == labels)
+    after = retrain.promoted(project)
 
     # A changed model must stop the step before the sets are opened.
     for one in (before, after):
-        if sha256((project.work / one["file"]).read_bytes()) != one["sha256"]:
-            raise RuntimeError(f"changed since the freeze: {one['file']}")
+        frozen_file(one, project)
     sets = {
         name: to_photos(rows)
         for name, rows in load_locked(project.sets_file, project.labels).items()
@@ -46,7 +40,7 @@ def run_locked(project: Project, approved_by: str) -> None:
         {
             "commit": source.commit,
             "approved_by": approved_by,
-            "promotion_sha256": sha256(promotion_file),
+            "promotion_sha256": sha256((project.repo / retrain.RESULTS).read_bytes()),
             "photos": {name: len(photos.ids) for name, photos in sets.items()},
             "patient_units": {name: len(np.unique(p.units)) for name, p in sets.items()},
             "before": {"sha256": before["sha256"], "scores": retrain.about(old, project)},

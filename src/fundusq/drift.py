@@ -58,14 +58,15 @@ class Reference:
     def ks(self, window: Numbers) -> Numbers:
         """The largest gap between the two cumulative curves. The grade is skipped."""
         found = []
-        for s in range(len(SIGNALS)):
-            if s == GRADE:
-                continue
+        for s in range(GRADE):  # the grade is the last signal
             normal, now = self._sorted[:, s], np.sort(window[:, s])
-            points = np.concatenate([normal, now])
-            gap = np.searchsorted(normal, points, "right") / len(normal)
-            gap = gap - np.searchsorted(now, points, "right") / len(now)
-            found.append(np.abs(gap).max())
+            # The gap is largest at a value of the window or just before one.
+            before, at = (
+                np.searchsorted(normal, now, side) / len(normal)
+                - np.searchsorted(now, now, side) / len(now)
+                for side in ("left", "right")
+            )
+            found.append(max(np.abs(before).max(), np.abs(at).max()))
         return np.array(found)
 
     def measure(self, window: Numbers) -> dict[str, Numbers]:
