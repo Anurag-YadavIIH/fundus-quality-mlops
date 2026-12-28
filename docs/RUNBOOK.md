@@ -2,7 +2,7 @@
 
 For the person who looks after the service. Research only, not a medical device. The rules behind each step are in `docs/PROTOCOL.md`.
 
-**State:** steps marked "tested" have been run. The others are not verified yet.
+**State:** the AWS copy was removed on 2026-12-28. The AWS steps apply only if it is built again. Steps marked "tested" have been run. The others are not verified.
 
 ## First, which copy?
 
@@ -82,4 +82,4 @@ python scripts/teardown.py            # shows what is there and changes nothing
 python scripts/teardown.py --destroy  # removes it, then looks for anything left
 ```
 
-Tested on 2026-12-27 with the empty setup: 11 items removed, nothing left. It exits with an error if something remains. The free plan ends in mid January 2027 and then AWS closes the account, so do this before.
+Tested on 2026-12-27 with the empty setup, and used on 2026-12-28 for the real one: 16 items removed, nothing left. It exits with an error if something remains. The free plan ends in mid January 2027 and then AWS closes the account, so do this before.

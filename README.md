@@ -1,77 +1,103 @@
 # fundus-quality-mlops
 
-A model that checks the quality of retinal photos, being built into a production service that watches for changes in its input.
+A model that checks the quality of retinal photos, run as a service through one full cycle: train, deploy, notice a change in the input, retrain, promote and roll back.
 
 > **Not a medical device.** This is a research project. Do not use it for clinical decisions.
 
 ## At a glance
 
-- **What:** it grades a fundus photo, a picture of the back of the eye, as Good, Usable or Reject.
-- **Question:** when photos of a kind the model has not seen start to arrive, does the monitoring notice before accuracy is known, how often is it wrong, and does retraining help?
-- **Result so far:** on 1,456 held-out photos, a small neural network scored macro F1 0.888 and a simpler model 0.822. The network ships, by a rule written before training. The monitoring question is still open.
-- **Status:** the data and the two models are done, which is phases 1 and 2 of 7. The service, deployment, monitoring and retraining are not built.
-- **Built with:** Python, PyTorch, scikit-learn, OpenCV, MLflow, pytest and GitHub Actions.
+- **What:** a small neural network grades a fundus photo, a picture of the back of the eye, as Good, Usable or Reject. It ran as an API on AWS.
+- **Question:** when a new kind of photo starts to arrive, does the monitoring notice before accuracy is known, how often is it wrong, and does retraining help?
+- **Result:** it noticed after about 50 to 70 photos, but gave false alarms more often than the 5% I allowed. Retraining with 799 new labels raised macro F1 on the new kind of photo from 0.799 to 0.867, and missed a few more unusable photos there.
+- **Why believe it:** the rules were written before the results, and the final numbers come from 2,154 photos that were scored once, at the end.
+- **Built with:** Python, PyTorch, scikit-learn, ONNX Runtime, FastAPI, MLflow, Docker, GitHub Actions, AWS Lambda, Terraform, Prometheus and Grafana.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/gate_dark.svg">
-  <img src="docs/figures/gate_light.svg" width="760" alt="Scores of the two models on 1,456 held-out photos, with 95% intervals. Macro F1: network 0.888, boosted trees 0.822. Reject sensitivity: network 0.882, boosted trees 0.890, with the safety floor at 0.85.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/locked_test_dark.svg">
+  <img src="docs/figures/locked_test_light.svg" width="760" alt="Scores before and after retraining on the locked test, with 95% intervals. New group: macro F1 0.799 before and 0.867 after, Reject sensitivity 0.909 before and 0.868 after. Old groups: macro F1 0.885 and 0.890, Reject sensitivity 0.881 and 0.885. The safety floor is 0.85.">
 </picture>
 
-*Macro F1 is the average score over the three grades. Reject sensitivity is the share of unusable photos that the model catches. For both, 1 is perfect.*
+*Macro F1 is the average score over the three grades. Reject sensitivity is the share of unusable photos that the model catches. For both, 1 is perfect. The "new group" is the kind of photo that was kept out of the first training.*
 
 ## In plain words
 
 Doctors use photos of the retina to look for eye disease. A blurred or dark photo can hide it. A quality check can ask for a new photo while the patient is still there.
 
-Such a check can fail quietly. A model trained on some kinds of photo may do worse on others, and nobody notices until someone labels new photos by hand. This project builds the check, and then tests whether automatic monitoring gives a useful and honest warning.
+Such a check can fail quietly. A model trained on some kinds of photo may do worse on others, and nobody notices until someone labels new photos by hand. This project builds the check, sends it a new kind of photo, and measures whether an automatic warning is fast enough and honest enough to act on.
 
 ## What I found
 
-| On 1,456 held-out photos | Always answer Good | Boosted trees | Network (ResNet-18) | Network minus trees (95% interval) |
-|---|---|---|---|---|
-| Macro F1 | 0.270 | 0.822 | **0.888** | +0.065 (0.037 to 0.095) |
-| Reject sensitivity | 0.000 | **0.890** | 0.882 | -0.009 (-0.062 to 0.042) |
-| Accuracy | 0.681 | 0.890 | **0.933** | +0.043 (0.027 to 0.061) |
+**1. The alert is fast, but it misses its own rule.** I compare the last 200 photos with normal ones, using two common measures of change, PSI and KS. At most 5% of normal windows were allowed to raise an alert.
 
-- **The network grades better.** The gain is over the 0.02 that the rule asks for, and its interval stays above zero.
-- **The network is not safer.** It caught 201 of the 228 Reject photos and the trees caught 203. It wins on Usable photos, and by wrongly rejecting fewer photos: 21 against 60.
-- **The safety floor is passed, but not with certainty.** The floor is 0.85. The network scored 0.882, with an interval from 0.835 to 0.925.
-- **This covers familiar photos only.** Neither model has been scored on the new kind of photo yet.
+| | PSI | KS |
+|---|---|---|
+| False alarms in normal traffic (95% interval) | **14.1%** (0.8% to 27.4%) | **6.0%** (1.0% to 10.9%) |
+| Within the 5% rule | No | No |
+| New photos until the first alert, median | 49 | 68 |
+| The same, when only a quarter of photos are new | 128 | 204 |
 
-The full record is in [phase2_results.json](reports/phase2_results.json).
+The false alarm rate rests on 502 patients, so its interval is wide. One alert is weak evidence. It is a reason to label some new photos, not to change the model. I did not adjust the limits after seeing this. [Details](docs/PHASE_5_PLAN.md).
 
-## Why you can trust it
+**2. Retraining helped the new group and did not harm the old ones.** On the locked test, macro F1 on the new group rose by 0.068 (95% interval 0.030 to 0.110). On the old groups it moved by 0.005 (-0.012 to 0.022).
 
-- **The rules came first.** Metrics, thresholds and the shipping rule were [written down](docs/PROTOCOL.md) before any model was trained. Later changes are dated, and marked "post hoc" where data had already been seen.
-- **The deciding photos were used once.** Both models were [frozen with file hashes](reports/phase2_frozen.json) and committed. Only then were they scored on this set.
-- **No patient is in two sets.** Photos are split by patient, and patients who share a photo stay together. The intervals also resample whole patients.
-- **Runs can be traced.** Each one records its git commit, data hashes, settings and package versions in MLflow. A run that counts is refused if there is uncommitted code.
-- **The code is checked.** Tests, linting and strict type checks run on Linux and Windows. The tests use drawn retinas, never real photos.
+**3. It had a cost.** The retrained model caught 171 of the 197 Reject photos in the new group. The one before caught 179. Sensitivity fell from 0.909 to 0.868, a change of -0.041 (-0.072 to -0.016). That is still over the floor of 0.85 that I set before training, but the interval reaches down to 0.820. For a clinic, this could matter more than the better average.
 
-## Worth a closer look
+**4. More labels were not simply better.** I trained with five label budgets. Only 799 labels passed the promotion rule. 1,397 labels did worse than 799, which should not happen, so chance played a part. Each budget was trained once. [All five results](docs/PHASE_6_PLAN.md).
 
-- **The same photo under two patient IDs.** Splitting by patient does not catch this. I compare small details, such as vessel branches, and found 42 such copies among 12,543 photos. The search may still miss some. See [the protocol changes](docs/PROTOCOL.md#changes).
-- **A bug found by odd results.** A few photos seemed to match many unrelated patients. The matching could shrink a whole photo to one dot and count every detail on it. The fix and its effect are [written up](docs/PROTOCOL.md#2026-12-26-a-bug-fix-in-the-detail-count).
-- **Training that survives a stop.** Each change to a training photo depends only on the seed, the epoch and its place in the epoch. A test checks that a stopped run ends like one that never stopped. See [network.py](src/fundusq/network.py).
-- **A small GPU was enough.** All 6 training runs took about 2.5 hours on a GTX 1050 with 4 GB.
+**5. A small network beat a simpler model.** Before any of this, a ResNet-18 scored macro F1 0.888 on 1,456 held-out photos of the old groups, and boosted trees 0.822. Both caught about the same share of Reject photos. [Details](docs/PHASE_2_PLAN.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[EyePACS photos<br>EyeQ grades] --> B[Prepare photos<br>remove copies]
-    B --> C[Split by patient]
-    C --> D[Train two models]
-    D --> E[Freeze, then<br>score once]
-    E --> F[Registry<br>and API]
-    F --> G[Deploy<br>to AWS]
-    G --> H[Monitor<br>for drift]
-    H --> I[Retrain,<br>promote, roll back]
-    classDef planned stroke-dasharray: 5 5
-    class F,G,H,I planned
+    subgraph laptop [My laptop]
+        A[EyePACS photos<br>EyeQ grades] --> B[Prepare, remove copies,<br>split by patient]
+        B --> C[Train and freeze<br>PyTorch, MLflow]
+        C --> D[Gate<br>written rules]
+        D --> E[Registry and<br>ONNX model]
+        M[Monitoring<br>Prometheus, Grafana] -- drift alert --> R[Request that a<br>person approves]
+        R --> C
+    end
+    subgraph github [GitHub Actions]
+        F[Tests and<br>quality gate] --> G[Build image,<br>short-lived sign-in]
+    end
+    subgraph aws [AWS, now removed]
+        H[next<br>trial] --> I[live]
+        I -- live check fails --> J[previous release]
+    end
+    E --> F
+    G --> H
 ```
 
-Dashed boxes are planned and not built.
+The drift alert was measured on the laptop, where the real photos are. Real photos never went to AWS. The service there was tested with drawn ones.
+
+## The releases
+
+Each line is one run of the [release workflow](.github/workflows/release.yml). Times are UTC.
+
+| Run | What happened |
+|---|---|
+| Normal release | Tried on a private address first, then live. Every check passed |
+| **Blocked release** | A model without a gate result was stopped with three reasons, before anything signed in to AWS |
+| **Rollback drill** | I broke a model on purpose and skipped its trial. Live at 20:14:13, check failed at 20:15:47, previous release back at 20:15:48 |
+| Retrained model | Passed the gate, its trial and the live check |
+
+**On AWS:** one drawn photo took 283 ms at the median, and 1,000 photos would cost about $0.01 without the free allowance. The first call after a pause took 4 to 10 seconds. The service was live from 27 to 28 December 2026 and is now off. [Details](docs/PHASE_4_PLAN.md).
+
+## Why you can trust it
+
+- **The rules came first.** Metrics, limits and the shipping, promotion and rollback rules were [written down](docs/PROTOCOL.md) before the results they decide. Later changes are dated, and marked "post hoc" where data had already been seen.
+- **Deciding photos stay closed.** Models are [frozen with file hashes](reports/phase6_frozen.json) before a gate opens. The [locked test](reports/phase7_locked_test.json) was opened once.
+- **No patient is in two sets.** Patients who share a photo stay together too. The intervals resample whole patients.
+- **The service gives the same answers as the trained model.** On 970 photos sent to the running container, no grade differed. [Report](reports/service_v3.json).
+- **The code is checked.** Tests, linting and strict type checks run on Linux and Windows. The tests use drawn retinas, never real photos.
+
+## Worth a closer look
+
+- **The same photo under two patient IDs.** Splitting by patient does not catch this. I compare small details, such as vessel branches, and found 42 such copies among 12,543 photos. The search may still miss some. See [the protocol changes](docs/PROTOCOL.md#changes).
+- **No stored cloud keys.** GitHub signs in to AWS with a short-lived token that works only from the main branch. Its role can release this one service and nothing else. See [main.tf](infra/main.tf).
+- **A small picture that needed terabytes.** A drawn file of 117 KB, very long and thin, passed the size check and then asked for 2.7 TB when it was padded to a square. A review found it, and the service now refuses it. See [grader.py](src/fundusq/grader.py). I fixed this after the last release, so it never ran on AWS.
+- **Training that survives a stop.** Each change to a training photo depends only on the seed, the epoch and its place in the epoch. A test checks that a stopped run ends like one that never stopped. See [network.py](src/fundusq/network.py).
 
 ## Quick start
 
@@ -90,10 +116,20 @@ uv run pytest
 
 On Linux, use `export UV_NO_SYNC=1` for the first line. CI runs the same commands on every push.
 
+With Docker running and port 8000 free, this builds the service, starts it with a tiny random model and sends it drawn photos:
+
+```powershell
+uv run python scripts/try_container.py
+```
+
+The trained model is not in this repository, because the photo terms do not say whether it may be shared.
+
 <details>
 <summary><b>Repeat the full study</b> (needs the EyePACS photos from Kaggle)</summary>
 
-This was run on Windows 11 with a GTX 1050. The photos are the training part of the [Kaggle competition](https://www.kaggle.com/c/diabetic-retinopathy-detection), and you must accept its terms. The code downloads the EyeQ grades and checks their hash.
+This was run on Windows 11 with a GTX 1050 with 4 GB. The photos are the training part of the [Kaggle competition](https://www.kaggle.com/c/diabetic-retinopathy-detection), and you must accept its terms. The code downloads the EyeQ grades and checks their hash.
+
+This repository already holds the results, and a step that opens held-out photos refuses to run twice. To repeat the study, work in a copy and delete the files in `reports`. Commit after each step that writes a report, because the next one refuses uncommitted changes.
 
 Set the two paths first. The work folder must be outside the repository.
 
@@ -104,39 +140,24 @@ $env:UV_NO_SYNC = "1"
 uv sync --locked --extra gpu
 ```
 
-**1. Make the sets**
+| Step | Commands after `uv run fundusq --work $work` |
+|---|---|
+| Make the sets | `photos --originals $photos`, `pairs`, `sets` |
+| Train and score two models | `simple`, `time`, `network`, `freeze`, `gate` |
+| Register the winner | `register` |
+| Check it in Docker | `check --originals $photos` |
+| Set and test the drift limits | `replay --originals $photos --version N` |
+| Retrain | `request`, then put a name and a date in `reports/phase6_request.json`, then `retrain`, `promote`, `register` |
+| Final test | `locked --approved-by NAME` |
+
+Before `check`, start the service with the folder of the registered version:
 
 ```powershell
-uv run fundusq --work $work photos --originals $photos
-uv run fundusq --work $work pairs
+$env:FUNDUSQ_SERVED = "$work\served\1"
+docker compose up --build --wait --detach
 ```
 
-The copy check leaves a few unclear pairs for a person to judge, in `review\unclear.html` in the work folder. My answers for this data are already in `data/ids/judged_pairs.csv`. Then run:
-
-```powershell
-uv run fundusq --work $work sets
-```
-
-The pairs step took about 32 minutes and needs about 2 GB of free disk space. It starts over if stopped. The photos step continues.
-
-**2. Train the models**
-
-```powershell
-uv run fundusq --work $work simple
-uv run fundusq --work $work time
-uv run fundusq --work $work network
-uv run fundusq --work $work freeze
-```
-
-`time` estimates the training time on your computer. `network` continues if stopped.
-
-**3. Score them once**
-
-```powershell
-uv run fundusq --work $work gate
-```
-
-This repository already holds a result, so `freeze` and `gate` refuse to run here. To repeat the study, work in a copy, delete `reports/phase2_results.json` and commit. Then run `freeze`, commit `reports/phase2_frozen.json`, and run `gate`.
+The [runbook](docs/RUNBOOK.md) covers alerts, rollback and removing everything from AWS.
 
 </details>
 
@@ -144,32 +165,27 @@ This repository already holds a result, so `freeze` and `gate` refuse to run her
 
 | Path | What it holds |
 |---|---|
-| [src/fundusq](src/fundusq) | The code: photo preparation, copy search, splits, both models, scoring |
+| [src/fundusq](src/fundusq) | The code: photo preparation, copy search, splits, models, service, drift, retraining, release gate |
 | [tests](tests) | Tests on drawn retinas |
+| [.github/workflows](.github/workflows) | Checks on every push, and the release |
+| [infra](infra) | Everything on AWS, as Terraform |
+| [monitoring](monitoring) | Alert rules and the Grafana dashboard |
+| [scripts](scripts) | Release, teardown, live drift run, AWS timing |
 | [configs](configs) | Every setting that shapes the data and the models |
 | [data/ids](data/ids) | Photo IDs, sets and hashes. No photos and no grades |
-| [reports](reports) | Counts, the frozen models and the result |
-| [docs/PROTOCOL.md](docs/PROTOCOL.md) | Metrics and rules, and every later change |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | What was decided, the other options and the reason |
-| [docs/DATA.md](docs/DATA.md) | Sources, terms and counts |
-| [docs/STATUS.md](docs/STATUS.md) | What is done, what is next and what is not verified |
+| [reports](reports) | Every result, as written by the code |
+| [docs](docs) | [Rules](docs/PROTOCOL.md), [decisions](docs/DECISIONS.md), [data](docs/DATA.md), [runbook](docs/RUNBOOK.md), one plan with results for each phase |
 
 ## Status and limitations
 
-| Phase | State |
-|---|---|
-| 1. Data and protocol | Done |
-| 2. Two models | Trained and scored. Phase review not finished |
-| 3. Model registry and API | Not started |
-| 4. Automated deployment to AWS | Not started |
-| 5. Drift monitoring | Not started |
-| 6. Retraining and promotion | Not started |
-| 7. Final evidence and teardown | Not started |
+All seven phases have been run. The AWS service is off. What to keep in mind:
 
-- **Resolution is only a stand-in.** The data does not name the cameras. "New kind of photo" here means a different original image size, which may reflect the camera, the site or neither.
-- **The new group also has worse photos.** 28.7% of them are Reject, against 15.6% in the rest. A later drift alert may come from this and not from the image size.
+- **Resolution is only a stand-in.** The data does not name the cameras. "New group" means a different original image size, which may reflect the camera, the site or neither.
+- **The new group also has worse photos.** 28.7% of them are Reject, against 15.6% in the rest. The alert was just as fast when I matched these shares, but other differences may remain.
+- **This is a replay, not real traffic.** The change was sudden and complete, or a steady quarter. A slow change was not tested, and no clinic used the service.
+- **The drift window lives in memory.** It starts empty after a restart, and several copies of the service would each have their own. The alert therefore did not run on AWS as a monitored service.
+- **One training run for each label budget.** The results do not show how many labels are enough.
 - **The grades are not perfect.** In 2 of the 42 copied pairs, the same photo had two different grades.
-- **The model is not shared.** The photo terms do not mention trained weights, so they stay on my computer.
 
 ## How this was built
 

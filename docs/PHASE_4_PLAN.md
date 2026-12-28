@@ -92,3 +92,18 @@ A call without a signature gets a 403 on both addresses.
 | Cost of 1,000 photos | About $0.01 without the free allowance, and nothing with it |
 
 The drawn photos are smaller and simpler than real ones, so real photos would take longer. No real photo was sent to AWS. Storage is not in the cost.
+
+## The teardown, 2026-12-28
+
+Anurag approved it after the locked test. `scripts/teardown.py --destroy` ran from 03:38:46 to 03:39:22 UTC. It removed 16 items, and its search for leftovers found nothing. A second search a little later found nothing either.
+
+| Removed | Items |
+|---|---|
+| The service | The function with its 4 releases, 2 aliases and 2 addresses |
+| Storage | The image store with 4 images, and the private bucket with models 2 and 3 |
+| Access | 2 roles with their rules, and the sign-in link for GitHub |
+| Watching | The log and the budget alert |
+
+The first normal release went live at 19:54 UTC on 2026-12-27, so the service was live for about 8 hours. Just before the teardown, AWS counted 0.006 USD of use for this month, before free credits. That figure runs some hours behind, so the final one may be a little higher.
+
+Both models, their hashes and the logs of every run are kept outside this repository. The setup can be made again from `infra` and `docs/PHASE_4_PLAN.md`. The GitHub secrets and the variable `AWS_FUNCTION_READY` still exist, but they point at things that are gone, so a new release stops at the sign-in.
