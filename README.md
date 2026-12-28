@@ -49,8 +49,9 @@ The false alarm rate rests on 502 patients, so its interval is wide. One alert i
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph laptop [My laptop]
+        direction LR
         A[EyePACS photos<br>EyeQ grades] --> B[Prepare, remove copies,<br>split by patient]
         B --> C[Train and freeze<br>PyTorch, MLflow]
         C --> D[Gate<br>written rules]
@@ -59,14 +60,15 @@ flowchart LR
         R --> C
     end
     subgraph github [GitHub Actions]
+        direction LR
         F[Tests and<br>quality gate] --> G[Build image,<br>short-lived sign-in]
     end
     subgraph aws [AWS, now removed]
+        direction LR
         H[next<br>trial] --> I[live]
         I -- live check fails --> J[previous release]
     end
-    E --> F
-    G --> H
+    laptop --> github --> aws
 ```
 
 The drift alert was measured on the laptop, where the real photos are. Real photos never went to AWS. The service there was tested with drawn ones.
