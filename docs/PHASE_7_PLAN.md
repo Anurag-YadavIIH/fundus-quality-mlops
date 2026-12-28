@@ -64,3 +64,21 @@ What to keep in mind:
 - **Both versions scored lower here than on `new_gate`**, by about 0.04 in macro F1. The gate score of the winner was a little hopeful, as expected. The size of the gain was not.
 - **The gain comes from Usable photos.** Version 3 got 56 of 75 right and version 2 got 37.
 - This does not explain why 1,397 labels did worse than 799 at the gate. That model was not tested here.
+
+## The clean-up and the security check, 2026-12-28
+
+**Clean-up.** Repeated code of phases 3 to 7 was removed. No result, rule or limit changed. The scores in the drift report now come from the same code as the gates, and the KS measure looks at fewer points. Both were compared with the old code: none of 3,000 random score sets and none of 5,100 windows differed in any digit. The release script was left as it is, because a change to it can no longer be tried on AWS.
+
+**Security check.** Done before asking whether the repository may become public.
+
+| Checked | Result |
+|---|---|
+| Every file in the full history: photos, model files, keys, account number, mail addresses, grades | None found. One picture is in the history, and it shows a dashboard with numbers |
+| The logs of all 16 GitHub runs, which become public too | No key, account number, service address or photo name |
+| The 119 pinned packages, against the public OSV list of known problems | One entry, for Pillow 13.0.0. It is used for training only, not in the service, and no fixed version exists yet. The problem is in a function that this project does not call |
+| Workflows | Read-only by default. A pull request from a copy gets no secret and cannot start a release |
+| The service | Checks the size and kind of a photo before it opens it. It never logs the photo or its name. It has no login, so run it on one computer only, as `compose.yaml` does |
+
+A scan finds what it looks for. It is not a proof that nothing is there.
+
+**Licence.** Not chosen yet. The Kaggle rules say that code shared in public counts as MIT licensed, see `docs/DATA.md`.
