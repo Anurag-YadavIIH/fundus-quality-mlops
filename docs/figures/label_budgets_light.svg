@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Gain on the new group for five label budgets</title>
+<rect width="760" height="284" rx="8" fill="#ffffff"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#191919">Only one of five label budgets passed the promotion rules</text>
+<text x="24" y="55" font-size="13" fill="#666666">Change in macro F1 against the live model, on 699 photos of the new group. Line: 95% interval.</text>
+<line x1="210.0" y1="76" x2="210.0" y2="246" stroke="#e4e4e4"/><text x="210.0" y="266" font-size="12" text-anchor="middle" fill="#666666">-0.05</text>
+<line x1="328.8" y1="76" x2="328.8" y2="246" stroke="#e4e4e4"/><text x="328.8" y="266" font-size="12" text-anchor="middle" fill="#666666">no change</text>
+<line x1="566.2" y1="76" x2="566.2" y2="246" stroke="#e4e4e4"/><text x="566.2" y="266" font-size="12" text-anchor="middle" fill="#666666">+0.10</text>
+<line x1="447.5" y1="76" x2="447.5" y2="252" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="447.5" y="266" font-size="12" text-anchor="middle" fill="#666666" stroke="#ffffff" stroke-width="5" paint-order="stroke">needed +0.05</text>
+<text x="24" y="102" font-size="13" fill="#191919">99 new labels</text>
+<line x1="236.9" y1="98" x2="470.4" y2="98" stroke="#666666" stroke-width="2" stroke-linecap="round"/><circle cx="359.6" cy="98" r="6" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="102" font-size="13" fill="#191919">+0.013 <tspan fill="#666666">(-0.039 to 0.060)</tspan></text>
+<text x="24" y="134" font-size="13" fill="#191919">200 new labels</text>
+<line x1="247.4" y1="130" x2="449.7" y2="130" stroke="#666666" stroke-width="2" stroke-linecap="round"/><circle cx="348.2" cy="130" r="6" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="134" font-size="13" fill="#191919">+0.008 <tspan fill="#666666">(-0.034 to 0.051)</tspan></text>
+<text x="24" y="166" font-size="13" fill="#191919">399 new labels</text>
+<line x1="338.9" y1="162" x2="536.8" y2="162" stroke="#666666" stroke-width="2" stroke-linecap="round"/><circle cx="436.7" cy="162" r="6" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="166" font-size="13" fill="#191919">+0.045 <tspan fill="#666666">(0.004 to 0.088)</tspan></text>
+<text x="24" y="198" font-size="13" fill="#191919" font-weight="600">799 new labels, promoted</text>
+<line x1="379.0" y1="194" x2="574.6" y2="194" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="480.1" cy="194" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="198" font-size="13" fill="#191919">+0.064 <tspan fill="#666666">(0.021 to 0.104)</tspan></text>
+<text x="24" y="230" font-size="13" fill="#191919">1,397 new labels</text>
+<line x1="304.9" y1="226" x2="516.0" y2="226" stroke="#666666" stroke-width="2" stroke-linecap="round"/><circle cx="411.0" cy="226" r="6" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="230" font-size="13" fill="#191919">+0.035 <tspan fill="#666666">(-0.010 to 0.079)</tspan></text>
+</svg>

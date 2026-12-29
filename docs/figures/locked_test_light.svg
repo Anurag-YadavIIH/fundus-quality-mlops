@@ -10,16 +10,32 @@
 <line x1="590.0" y1="76" x2="590.0" y2="470" stroke="#e4e4e4"/><text x="590.0" y="490" font-size="12" text-anchor="middle" fill="#666666">0.95</text>
 <line x1="400.0" y1="176" x2="400.0" y2="250" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="400.0" y="264" font-size="12" text-anchor="middle" fill="#666666" stroke="#ffffff" stroke-width="5" paint-order="stroke">Safety floor 0.85</text>
 <line x1="400.0" y1="380" x2="400.0" y2="454" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="400.0" y="468" font-size="12" text-anchor="middle" fill="#666666" stroke="#ffffff" stroke-width="5" paint-order="stroke">Safety floor 0.85</text>
-<text x="24" y="97" font-size="13" font-weight="600" fill="#191919">New group: macro F1</text>
-<text x="24" y="120" font-size="13" fill="#191919">Before (version 2)</text><line x1="222.5" y1="116" x2="375.9" y2="116" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="302.6" cy="116" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/><text x="614" y="120" font-size="13" fill="#191919">0.799 <tspan fill="#666666">(0.757 to 0.837)</tspan></text>
-<text x="24" y="148" font-size="13" fill="#191919">After (version 3)</text><line x1="363.5" y1="144" x2="495.6" y2="144" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="431.6" cy="144" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/><text x="614" y="148" font-size="13" fill="#191919">0.867 <tspan fill="#666666">(0.831 to 0.900)</tspan></text>
-<text x="24" y="189" font-size="13" font-weight="600" fill="#191919">New group: Reject sensitivity</text>
-<text x="24" y="212" font-size="13" fill="#191919">Before (version 2)</text><line x1="430.8" y1="208" x2="583.2" y2="208" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="511.4" cy="208" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/><text x="614" y="212" font-size="13" fill="#191919">0.909 <tspan fill="#666666">(0.866 to 0.946)</tspan></text>
-<text x="24" y="240" font-size="13" fill="#191919">After (version 3)</text><line x1="342.4" y1="236" x2="523.1" y2="236" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="434.2" cy="236" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/><text x="614" y="240" font-size="13" fill="#191919">0.868 <tspan fill="#666666">(0.820 to 0.915)</tspan></text>
-<text x="24" y="301" font-size="13" font-weight="600" fill="#191919">Old groups: macro F1</text>
-<text x="24" y="324" font-size="13" fill="#191919">Before (version 2)</text><line x1="423.3" y1="320" x2="506.5" y2="320" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="466.4" cy="320" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/><text x="614" y="324" font-size="13" fill="#191919">0.885 <tspan fill="#666666">(0.862 to 0.906)</tspan></text>
-<text x="24" y="352" font-size="13" fill="#191919">After (version 3)</text><line x1="435.6" y1="348" x2="517.1" y2="348" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="476.5" cy="348" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/><text x="614" y="352" font-size="13" fill="#191919">0.890 <tspan fill="#666666">(0.869 to 0.912)</tspan></text>
-<text x="24" y="393" font-size="13" font-weight="600" fill="#191919">Old groups: Reject sensitivity</text>
-<text x="24" y="416" font-size="13" fill="#191919">Before (version 2)</text><line x1="372.4" y1="412" x2="532.1" y2="412" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="458.0" cy="412" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/><text x="614" y="416" font-size="13" fill="#191919">0.881 <tspan fill="#666666">(0.835 to 0.920)</tspan></text>
-<text x="24" y="444" font-size="13" fill="#191919">After (version 3)</text><line x1="382.1" y1="440" x2="543.9" y2="440" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="466.4" cy="440" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/><text x="614" y="444" font-size="13" fill="#191919">0.885 <tspan fill="#666666">(0.841 to 0.926)</tspan></text>
+<text x="24" y="97" font-size="13" fill="#191919" font-weight="600">New group: macro F1</text>
+<text x="24" y="120" font-size="13" fill="#191919">Before (version 2)</text>
+<line x1="222.5" y1="116" x2="375.9" y2="116" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="302.6" cy="116" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="120" font-size="13" fill="#191919">0.799 <tspan fill="#666666">(0.757 to 0.837)</tspan></text>
+<text x="24" y="148" font-size="13" fill="#191919">After (version 3)</text>
+<line x1="363.5" y1="144" x2="495.6" y2="144" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="431.6" cy="144" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="148" font-size="13" fill="#191919">0.867 <tspan fill="#666666">(0.831 to 0.900)</tspan></text>
+<text x="24" y="189" font-size="13" fill="#191919" font-weight="600">New group: Reject sensitivity</text>
+<text x="24" y="212" font-size="13" fill="#191919">Before (version 2)</text>
+<line x1="430.8" y1="208" x2="583.2" y2="208" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="511.4" cy="208" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="212" font-size="13" fill="#191919">0.909 <tspan fill="#666666">(0.866 to 0.946)</tspan></text>
+<text x="24" y="240" font-size="13" fill="#191919">After (version 3)</text>
+<line x1="342.4" y1="236" x2="523.1" y2="236" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="434.2" cy="236" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="240" font-size="13" fill="#191919">0.868 <tspan fill="#666666">(0.820 to 0.915)</tspan></text>
+<text x="24" y="301" font-size="13" fill="#191919" font-weight="600">Old groups: macro F1</text>
+<text x="24" y="324" font-size="13" fill="#191919">Before (version 2)</text>
+<line x1="423.3" y1="320" x2="506.5" y2="320" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="466.4" cy="320" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="324" font-size="13" fill="#191919">0.885 <tspan fill="#666666">(0.862 to 0.906)</tspan></text>
+<text x="24" y="352" font-size="13" fill="#191919">After (version 3)</text>
+<line x1="435.6" y1="348" x2="517.1" y2="348" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="476.5" cy="348" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="352" font-size="13" fill="#191919">0.890 <tspan fill="#666666">(0.869 to 0.912)</tspan></text>
+<text x="24" y="393" font-size="13" fill="#191919" font-weight="600">Old groups: Reject sensitivity</text>
+<text x="24" y="416" font-size="13" fill="#191919">Before (version 2)</text>
+<line x1="372.4" y1="412" x2="532.1" y2="412" stroke="#f47230" stroke-width="2" stroke-linecap="round"/><circle cx="458.0" cy="412" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="416" font-size="13" fill="#191919">0.881 <tspan fill="#666666">(0.835 to 0.920)</tspan></text>
+<text x="24" y="444" font-size="13" fill="#191919">After (version 3)</text>
+<line x1="382.1" y1="440" x2="543.9" y2="440" stroke="#257de0" stroke-width="2" stroke-linecap="round"/><circle cx="466.4" cy="440" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="614" y="444" font-size="13" fill="#191919">0.885 <tspan fill="#666666">(0.841 to 0.926)</tspan></text>
 </svg>

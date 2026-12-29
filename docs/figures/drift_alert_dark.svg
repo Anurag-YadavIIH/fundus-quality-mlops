@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" height="434" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>False alarms and speed of the drift alert</title>
+<rect width="760" height="434" rx="8" fill="#191919"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#efefef">The alert is fast, but it raises more false alarms than I allowed</text>
+<text x="24" y="55" font-size="13" fill="#9c9c9c">Replay of held-out photos. Each check compares the last 200 photos with normal ones.</text>
+<text x="24" y="92" font-size="13" fill="#efefef" font-weight="600">False alarms in normal traffic. Line: 95% interval.</text>
+<line x1="210.0" y1="106" x2="210.0" y2="182" stroke="#383838"/><text x="210.0" y="202" font-size="12" text-anchor="middle" fill="#9c9c9c">0%</text>
+<line x1="336.7" y1="106" x2="336.7" y2="182" stroke="#383838"/><text x="336.7" y="202" font-size="12" text-anchor="middle" fill="#9c9c9c">10%</text>
+<line x1="463.3" y1="106" x2="463.3" y2="182" stroke="#383838"/><text x="463.3" y="202" font-size="12" text-anchor="middle" fill="#9c9c9c">20%</text>
+<line x1="590.0" y1="106" x2="590.0" y2="182" stroke="#383838"/><text x="590.0" y="202" font-size="12" text-anchor="middle" fill="#9c9c9c">30%</text>
+<line x1="273.3" y1="106" x2="273.3" y2="188" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="6 4"/><text x="273.3" y="202" font-size="12" text-anchor="middle" fill="#9c9c9c" stroke="#191919" stroke-width="5" paint-order="stroke">Rule 5%</text>
+<text x="24" y="132" font-size="13" fill="#efefef">PSI</text>
+<line x1="220.1" y1="128" x2="557.6" y2="128" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="388.9" cy="128" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="614" y="132" font-size="13" fill="#efefef">14.1% <tspan fill="#9c9c9c">(0.8% to 27.4%)</tspan></text>
+<text x="24" y="162" font-size="13" fill="#efefef">KS</text>
+<line x1="222.9" y1="158" x2="348.6" y2="158" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="285.7" cy="158" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="614" y="162" font-size="13" fill="#efefef">6.0% <tspan fill="#9c9c9c">(1.0% to 10.9%)</tspan></text>
+<text x="24" y="246" font-size="13" fill="#efefef" font-weight="600">New photos until the first alert. Dot: half of the runs have one. Line: 95% do.</text>
+<line x1="210.0" y1="260" x2="210.0" y2="396" stroke="#383838"/><text x="210.0" y="416" font-size="12" text-anchor="middle" fill="#9c9c9c">0</text>
+<line x1="286.0" y1="260" x2="286.0" y2="396" stroke="#383838"/><text x="286.0" y="416" font-size="12" text-anchor="middle" fill="#9c9c9c">100</text>
+<line x1="362.0" y1="260" x2="362.0" y2="396" stroke="#383838"/><text x="362.0" y="416" font-size="12" text-anchor="middle" fill="#9c9c9c">200</text>
+<line x1="438.0" y1="260" x2="438.0" y2="396" stroke="#383838"/><text x="438.0" y="416" font-size="12" text-anchor="middle" fill="#9c9c9c">300</text>
+<line x1="514.0" y1="260" x2="514.0" y2="396" stroke="#383838"/><text x="514.0" y="416" font-size="12" text-anchor="middle" fill="#9c9c9c">400</text>
+<line x1="590.0" y1="260" x2="590.0" y2="396" stroke="#383838"/><text x="590.0" y="416" font-size="12" text-anchor="middle" fill="#9c9c9c">500</text>
+<text x="24" y="286" font-size="13" fill="#efefef">PSI, every photo is new</text>
+<line x1="247.2" y1="282" x2="269.3" y2="282" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="247.2" cy="282" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="614" y="286" font-size="13" fill="#efefef">49 <tspan fill="#9c9c9c">(95% within 78)</tspan></text>
+<text x="24" y="316" font-size="13" fill="#efefef">KS, every photo is new</text>
+<line x1="261.7" y1="312" x2="286.0" y2="312" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="261.7" cy="312" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="614" y="316" font-size="13" fill="#efefef">68 <tspan fill="#9c9c9c">(95% within 100)</tspan></text>
+<text x="24" y="346" font-size="13" fill="#efefef">PSI, a quarter are new</text>
+<line x1="307.3" y1="342" x2="359.0" y2="342" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="307.3" cy="342" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="614" y="346" font-size="13" fill="#efefef">128 <tspan fill="#9c9c9c">(95% within 196)</tspan></text>
+<text x="24" y="376" font-size="13" fill="#efefef">KS, a quarter are new</text>
+<line x1="365.0" y1="372" x2="574.0" y2="372" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="365.0" cy="372" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="614" y="376" font-size="13" fill="#efefef">204 <tspan fill="#9c9c9c">(95% within 479)</tspan></text>
+</svg>

@@ -4,6 +4,7 @@
 *.png
 # A picture of numbers, not of a photo.
 !docs/figures/drift_dashboard.jpg
+!docs/figures/drawn_*.jpg
 *.tif
 *.tiff
 *.npy
