@@ -1,6 +1,6 @@
 # Status
 
-Updated at the end of every session. Last update: 2026-12-28.
+Updated at the end of every session. Last update: 2026-12-29.
 
 | Phase | State | Evidence | Next step |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Updated at the end of every session. Last update: 2026-12-28.
 | 4. Automated deployment | Done, except the questions. Released from GitHub without a stored key, one release blocked, one rolled back. **Removed from AWS on 2026-12-28, nothing is left** | `docs/PHASE_4_PLAN.md`, `reports/phase7_aws.json` | 3 interview questions |
 | 5. Monitoring | Done, except the questions. **The alert misses its 5% false alarm rule**: 14.1% for PSI, 6.0% for KS. One live run with the dashboard worked | `docs/PHASE_5_PLAN.md`, `reports/phase5_drift.json`, `reports/phase5_live.json` | 3 interview questions |
 | 6. Retraining | Done, except the questions. Both gates opened once. The model with 799 new labels passed and is live as version 3. It may partly be luck, see the plan | `docs/PHASE_6_PLAN.md`, `reports/phase6_results.json`, `reports/service_v3.json`, `reports/drift_v3.json` | 3 interview questions |
-| 7. Finish | Locked test opened once: the gain holds. AWS removed. README rewritten. Code review done, 5 problems fixed. Clean-up and security check done. MIT licence, and Anurag's yes to a public repository | `docs/PHASE_7_PLAN.md`, `reports/phase7_locked_test.json`, `README.md` | The interview questions |
+| 7. Finish | Locked test opened once: the gain holds. AWS removed. README rewritten. Code review done, 5 problems fixed. Clean-up and security check done. Public under the MIT licence since 2026-12-28, with GitHub's secret scanning and push blocking on | `docs/PHASE_7_PLAN.md`, `reports/phase7_locked_test.json`, `README.md` | The interview questions |
 
 ## Done in the phase 1 run, 2026-12-24 to 2026-12-26
 
@@ -107,7 +107,7 @@ Source: https://github.com/HzFu/EyeQ at commit `1dcfabb08cd31045de1a4a3ee82e48f6
 
 ## Not verified
 
-- The fixes from the review of 2026-12-28 never ran on AWS. They were made after the last release and are covered by tests only.
+- The fixes from the review of 2026-12-28, and the check of the drift limits of 2026-12-29, never ran on AWS. They were made after the last release and are covered by tests only.
 - The size of the EyePACS test part. About 50 GB is a note in the audit repo.
 - How many copies the search still misses. It is known only that all 42 copies found so far are found again.
 - The 4 patients whose left and right photos look like the same photo. A person has not looked.
