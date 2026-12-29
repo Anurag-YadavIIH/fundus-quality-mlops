@@ -18,6 +18,7 @@ from numpy.typing import NDArray
 from fundusq.drift import (
     EVERY,
     GRADE,
+    JUDGED,
     MEASURES,
     SIGNALS,
     WINDOW,
@@ -142,7 +143,7 @@ def false_alarms(
             "false_alarm_rate": rate,
             "interval": [max(0.0, rate - 1.96 * error), min(1.0, rate + 1.96 * error)],
             "passes": rate <= ACCEPTED,
-            "each_signal": _by_signal(everyone[name]),
+            "each_signal": _by_signal(name, everyone[name]),
         }
     return result
 
@@ -158,7 +159,7 @@ def delays(
     """How many photos after the change until the first alert, over many streams."""
     rng = np.random.default_rng(seed)
     first = {name: np.full(STREAMS, np.inf) for name in MEASURES}
-    raised = {name: np.zeros(len(SIGNALS)) for name in MEASURES}
+    raised = {name: np.zeros(len(JUDGED[name])) for name in MEASURES}
     for stream in range(STREAMS):
         late = int(rng.integers(0, EVERY))  # normal photos since the last judgement
         length = LONGEST + EVERY
@@ -177,7 +178,7 @@ def delays(
                 over = getattr(reference, name)(window) > thresholds[name]
                 if over.any():
                     first[name][stream] = seen
-                    raised[name][: len(over)] += over
+                    raised[name] += over
                     waiting.remove(name)
     return {
         name: {
@@ -188,7 +189,7 @@ def delays(
             },
             "signals_over_at_the_first_alert": {
                 signal: round(float(count / max(1, np.isfinite(first[name]).sum())), 3)
-                for signal, count in zip(SIGNALS, raised[name], strict=True)
+                for signal, count in zip(JUDGED[name], raised[name], strict=True)
                 if count
             },
         }
@@ -201,8 +202,8 @@ def _number(value: Any) -> int | None:
     return int(value) if np.isfinite(value) else None
 
 
-def _by_signal(over: NDArray[np.bool_]) -> dict[str, float]:
-    return dict(zip(SIGNALS, over.mean(axis=0).tolist(), strict=False))
+def _by_signal(measure: str, over: NDArray[np.bool_]) -> dict[str, float]:
+    return dict(zip(JUDGED[measure], over.mean(axis=0).tolist(), strict=True))
 
 
 def _harm(photos: Scored) -> dict[str, Any]:
@@ -261,7 +262,8 @@ def run_replay(project: Project, originals: Path, version: str) -> None:
         "window": WINDOW,
         "judged_every": EVERY,
         "thresholds": {
-            name: dict(zip(SIGNALS, thresholds[name].tolist(), strict=False)) for name in MEASURES
+            name: dict(zip(JUDGED[name], thresholds[name].tolist(), strict=True))
+            for name in MEASURES
         },
         "normal_windows": false_alarms(reference, old, thresholds, seed + 10),
         "after_the_change": {

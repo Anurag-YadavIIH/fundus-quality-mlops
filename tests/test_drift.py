@@ -73,3 +73,17 @@ def test_the_watch_waits_for_a_full_window_and_then_judges_every_few_photos() ->
     assert "field_found" not in moved[-1].over("ks")
     # Only the last 200 count, so the answer is the one for these photos alone.
     assert moved[-1].values["ks"] == pytest.approx(reference.ks(rows(3, WINDOW, 2)))
+
+
+@pytest.mark.parametrize("wrong", ["one short", "no KS", "not a number"])
+def test_limits_that_could_never_alert_are_refused(wrong: str) -> None:
+    """Without its limit, a signal would stay silent and nobody would notice."""
+    limits = {"psi": np.full(len(SIGNALS), 0.2), "ks": np.full(len(SIGNALS) - 1, 0.2)}
+    if wrong == "one short":
+        limits["psi"] = limits["psi"][:-1]
+    elif wrong == "no KS":
+        del limits["ks"]
+    else:
+        limits["ks"][0] = np.nan
+    with pytest.raises(ValueError, match="drift limits"):
+        Watch(Reference(rows(1, 900)), limits)

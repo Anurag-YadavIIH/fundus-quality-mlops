@@ -16,7 +16,9 @@ from fundusq.grades import GRADES, Numbers
 
 SIGNALS = [*FEATURES, "confidence", "grade"]
 GRADE = SIGNALS.index("grade")
-MEASURES = ("psi", "ks")
+# The signals that each measure looks at. KS needs an order, so it skips the grade.
+JUDGED = {"psi": SIGNALS, "ks": SIGNALS[:GRADE]}
+MEASURES = tuple(JUDGED)
 WINDOW, EVERY = 200, 50
 BINS = 10
 HALF_A_PHOTO = 0.5  # added to each bin, so that an empty one gives no infinite value
@@ -101,7 +103,7 @@ class Judgement:
 
     def over(self, measure: str) -> list[str]:
         """The signals that raise the alert."""
-        pairs = zip(SIGNALS, self.values[measure], self.thresholds[measure], strict=False)
+        pairs = zip(JUDGED[measure], self.values[measure], self.thresholds[measure], strict=True)
         return [name for name, value, limit in pairs if value > limit]
 
 
@@ -109,6 +111,11 @@ class Watch:
     """Keeps the numbers of the last photos and judges them after every few."""
 
     def __init__(self, reference: Reference, thresholds: dict[str, Numbers]) -> None:
+        for measure, signals in JUDGED.items():
+            # Without its limit, a signal would stay silent and nobody would notice.
+            limits = thresholds.get(measure, np.array([]))
+            if len(limits) != len(signals) or not np.isfinite(limits).all():
+                raise ValueError(f"the drift limits for {measure} are not complete")
         self._reference, self._thresholds = reference, thresholds
         self._last: deque[Numbers] = deque(maxlen=WINDOW)
         self._seen = 0

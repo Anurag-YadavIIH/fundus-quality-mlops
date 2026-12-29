@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram
 
-from fundusq.drift import MEASURES, SIGNALS, Judgement
+from fundusq.drift import JUDGED, MEASURES, Judgement
 from fundusq.grades import GRADES
 
 SECONDS = (0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3, 5, 10)
@@ -47,7 +47,7 @@ class Meters:
     def judged(self, found: Judgement) -> None:
         self._judged.inc()
         for name in MEASURES:
-            pairs = zip(SIGNALS, found.values[name], found.thresholds[name], strict=False)
+            pairs = zip(JUDGED[name], found.values[name], found.thresholds[name], strict=True)
             for signal, value, limit in pairs:
                 self._measure.labels(name, signal).set(value)
                 self._limit.labels(name, signal).set(limit)
